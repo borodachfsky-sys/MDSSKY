@@ -184,7 +184,7 @@
               <option value="Старший инспектор МДС">Старший инспектор МДС</option>
               <option value="Заместитель МДС">Заместитель МДС</option>
             </select>
-            <input type="text" class="inp-field" id="m-vk" placeholder="VK ID (цифры)" style="margin:0;">
+           <input type="text" class="inp-field" id="m-vk" placeholder="VK (@юз или ссылка)" autocomplete="off" style="margin:0;">
             <button class="action-btn" onclick="addMember()">+ Добавить</button>
           </div>
         </div>
@@ -336,7 +336,7 @@
     `).join('');
   }
 
-  async function changeWarn(id, oldWarns, newWarns, nick, vkId) {
+   async function changeWarn(id, oldWarns, newWarns, nick, vkId) {
     if (newWarns > 3) return alert('Максимум 3 выговора! Пора увольнять сотрудника.');
     if (oldWarns === 0 && newWarns === 0) return;
 
@@ -350,7 +350,12 @@
       body: JSON.stringify({ warns: newWarns, warnReason: reason })
     });
 
-    const mention = vkId ? `[id${vkId}|${nick}]` : nick;
+    let cleanVk = String(vkId || '').trim().replace(/^https?:\/\/(vk\.com|vk\.ru)\//i, '').split('?')[0].replace(/^@/, '');
+    let mention = nick;
+    if (cleanVk) {
+      mention = /^\d+$/.test(cleanVk) ? `[id${cleanVk}|${nick}]` : `@${cleanVk}`;
+    }
+
     const vkText = isAdding
       ? `⚠️ Сотрудник ${mention} получил выговор (${newWarns}/3).\n📌 Причина: ${reason}\n🛡 Выдал: ${adminNick}`
       : `✅ С сотрудника ${mention} снят выговор (теперь ${newWarns}/3).\n🛡 Снял: ${adminNick}`;
@@ -363,6 +368,7 @@
 
     loadRoster();
   }
+
 
   async function fireMember(id, nick, vkId) {
     if (!confirm(`Уволить ${nick} из МДС?`)) return;
