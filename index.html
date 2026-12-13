@@ -1,326 +1,328 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>МДС | Система отчетов</title>
-  <style>
-    :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --border: #2a2f3a;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --green: #10b981;
-      --red: #ef4444;
-      --yellow: #f59e0b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
-    header { background: var(--card); padding: 16px; text-align: center; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 18px; }
-    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
-    label:first-child { margin-top: 0; }
-    input, select, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: #101216; color: var(--text); font-size: 15px; outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 80px; }
-    button { width: 100%; padding: 13px; border: none; border-radius: 8px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 14px; }
-    button:hover { background: var(--accent-hover); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
-    .btn-approve { background: var(--green); margin-top: 0; }
-    .btn-reject { background: var(--red); margin-top: 0; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
-    .badge-pending { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
-    .badge-approved { background: rgba(16, 185, 129, 0.15); color: var(--green); }
-    .badge-rejected { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-    .report-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .report-nick { font-weight: 700; font-size: 16px; }
-    .report-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    .report-body { font-size: 14px; line-height: 1.5; background: #101216; padding: 10px; border-radius: 8px; word-break: break-word; }
-    .verdict-box { margin-top: 10px; padding: 10px; border-radius: 8px; border-left: 3px solid var(--accent); background: rgba(59, 130, 246, 0.08); font-size: 14px; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; height: 64px; z-index: 100; }
-    .nav-btn { flex: 1; background: none; border: none; margin: 0; border-radius: 0; color: var(--muted); font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-    .nav-btn.active { color: var(--accent); font-weight: 700; }
-    .nav-btn span { font-size: 18px; }
-    .filter-row { display: flex; gap: 8px; margin-bottom: 14px; }
-    .filter-btn { margin-top: 0; background: var(--card); border: 1px solid var(--border); padding: 8px; font-size: 13px; }
-    .filter-btn.active { border-color: var(--accent); color: var(--accent); }
-  </style>
+<meta charset="UTF-8">
+<title>Система МДС | Amazing SKY</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body, html { width: 100%; height: 100%; background: #0b131e; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
+
+  .topbar {
+    height: 52px; background: #101b2b; border-bottom: 1px solid #1e314d;
+    display: flex; align-items: center; padding: 0 16px; gap: 8px; flex-shrink: 0; overflow-x: auto;
+  }
+  .logo { font-weight: 700; color: #38bdf8; margin-right: 10px; letter-spacing: 0.5px; white-space: nowrap; }
+  .divider { width: 1px; height: 24px; background: #263c5e; margin: 0 4px; flex-shrink: 0; }
+
+  .tab-btn {
+    background: #17253b; color: #cbd5e1; border: 1px solid #263c5e;
+    padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; white-space: nowrap;
+  }
+  .tab-btn:hover { background: #1e3250; color: #fff; }
+  .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .tab-btn.admin-btn { border-color: #eab308; color: #fde047; }
+  .tab-btn.admin-btn.active { background: #ca8a04; color: #fff; border-color: #fde047; }
+
+  .content { flex: 1; width: 100%; height: calc(100% - 52px); position: relative; }
+  iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  .lock-screen, .builtin-view { position: absolute; inset: 0; background: #0b131e; display: none; z-index: 10; }
+  .lock-screen { align-items: center; justify-content: center; flex-direction: column; }
+  .lock-box {
+    background: #132033; border: 1px solid #253b5c; padding: 30px; border-radius: 12px;
+    text-align: center; width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  .lock-box h3 { margin-bottom: 8px; color: #38bdf8; font-size: 18px; }
+  .lock-box p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.4; }
+  .lock-box input {
+    width: 100%; padding: 11px; border-radius: 6px; border: 1px solid #334155;
+    background: #0b131e; color: #fff; font-size: 16px; text-align: center; margin-bottom: 12px; outline: none;
+  }
+  .lock-box button {
+    width: 100%; padding: 11px; background: #0284c7; color: #fff; border: none;
+    border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;
+  }
+  .error-msg { color: #f87171; font-size: 13px; margin-top: 10px; display: none; }
+
+  .builtin-view { overflow-y: auto; padding: 24px 16px; }
+  .panel-wrap { max-width: 720px; margin: 0 auto; }
+  .card { background: #132033; border: 1px solid #253b5c; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+  .card h4 { color: #38bdf8; margin-bottom: 12px; font-size: 16px; }
+  .inp-field, .txt-field {
+    width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #263c5e;
+    background: #0b131e; color: #fff; font-size: 14px; outline: none; margin-bottom: 10px;
+  }
+  .inp-field:focus, .txt-field:focus { border-color: #38bdf8; }
+  .txt-field { min-height: 75px; resize: vertical; }
+  .action-btn {
+    padding: 10px 16px; border-radius: 6px; border: none; background: #0284c7;
+    color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  .action-btn:hover { background: #0369a1; }
+  .btn-row { display: flex; gap: 10px; margin-top: 8px; }
+  .btn-ok { background: #16a34a; flex: 1; }
+  .btn-ok:hover { background: #15803d; }
+  .btn-no { background: #dc2626; flex: 1; }
+  .btn-no:hover { background: #b91c1c; }
+
+  .badge { padding: 3px 9px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+  .b-wait { background: rgba(234, 179, 8, 0.2); color: #fde047; }
+  .b-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+  .b-no { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  .rep-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .rep-meta { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+  .rep-text { background: #0b131e; padding: 10px; border-radius: 6px; font-size: 13px; line-height: 1.5; border: 1px solid #1e314d; word-break: break-word; }
+  .verdict-note { margin-top: 10px; padding: 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; font-size: 13px; }
+  .flt-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+  .flt-btn { background: #17253b; color: #cbd5e1; border: 1px solid #263c5e; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .flt-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+</style>
 </head>
 <body>
 
-<header>МДС | Панель отчетности</header>
+<div class="topbar">
+  <div class="logo">МДС | AMAZING SKY</div>
+  <button class="tab-btn active" id="b1" onclick="go('manyal_s.html', 'none', 'b1')">📘 Мануал стажёра</button>
+  <button class="tab-btn" id="b2" onclick="go('mds_s.html', 'none', 'b2')">📝 Отчёт стажёра</button>
+  <button class="tab-btn" id="b5" onclick="go('raport.html', 'none', 'b5')">📄 Рапорт на форум</button>
+  <div class="divider"></div>
+  <button class="tab-btn" id="b3" onclick="go('manual.html', 'staff', 'b3')">🔒 Полный мануал МДС</button>
+  <button class="tab-btn" id="b4" onclick="go('mds.html', 'staff', 'b4')">🔒 Отчёт МДС (Основа)</button>
+  <div class="divider"></div>
+  <button class="tab-btn" id="b6" onclick="openBuiltin('status', 'b6')">🔍 Вердикты</button>
+  <button class="tab-btn admin-btn" id="b7" onclick="go('ADMIN_PANEL', 'admin', 'b7')">🔒 Руководство</button>
+</div>
 
-<div class="container">
-  <div id="tab-submit" class="tab-content active">
-    <div class="card">
-      <label>Ваш игровой ник (Name_Surname)</label>
-      <input type="text" id="inp-nick" placeholder="Например: Danila_Borodach">
-      <label>Тип рапорта</label>
-      <select id="inp-type">
-        <option value="Стажировка">Прохождение стажировки</option>
-        <option value="Повышение">Отчет на повышение</option>
-        <option value="Снятие выговора">Отчет на снятие выговора</option>
-      </select>
-      <label>Текущее звание / Должность</label>
-      <input type="text" id="inp-rank" placeholder="Например: Стажер / Инспектор МДС">
-      <label>Проделанная работа и ссылки на скриншоты (/time)</label>
-      <textarea id="inp-proofs" placeholder="1. Сдача экзамена: ссылка&#10;2. Пост 30 минут: ссылка"></textarea>
-      <button id="btn-send" onclick="submitReport()">Отправить отчет на проверку</button>
+<div class="content">
+  <iframe id="frame" src="manyal_s.html"></iframe>
+
+  <div class="lock-screen" id="lock">
+    <div class="lock-box">
+      <h3 id="lock-title">Доступ для основного состава</h3>
+      <p id="lock-desc">Введите пароль основного состава МДС</p>
+      <input type="password" id="pwd" placeholder="Пароль..." onkeydown="if(event.key==='Enter') unlock()">
+      <button onclick="unlock()">Войти</button>
+      <div class="error-msg" id="err">Неверный пароль!</div>
     </div>
   </div>
 
-  <div id="tab-status" class="tab-content">
-    <div class="card">
-      <label>Введите свой игровой ник для поиска</label>
-      <input type="text" id="search-nick" placeholder="Danila_Borodach">
-      <button onclick="checkMyReports()">Найти мои отчеты</button>
-    </div>
-    <div id="my-reports-list"></div>
-  </div>
-
-  <div id="tab-admin" class="tab-content">
-    <div id="admin-login-box" class="card">
-      <label>Доступ только для Лидера и Заместителей</label>
-      <input type="password" id="admin-pass-input" placeholder="Введите пароль руководства">
-      <button onclick="loginAdmin()">Войти в раздел</button>
-    </div>
-    <div id="admin-panel" style="display: none;">
-      <div class="card" style="padding: 12px;">
-        <label style="margin-top:0;">Ваш ник проверяющего (будет виден сотруднику)</label>
-        <input type="text" id="admin-checker-nick" placeholder="Например: Начальник МДС | Danila_Borodach">
+  <div class="builtin-view" id="view-status">
+    <div class="panel-wrap">
+      <div class="card">
+        <h4>Проверка статуса отчетов и стажировок</h4>
+        <input type="text" class="inp-field" id="search-nick" placeholder="Введите ваш игровой ник (например: Danila_Borodach)">
+        <button class="action-btn" onclick="checkMyReports()">Найти мои отчеты</button>
       </div>
-      <div class="filter-row">
-        <button class="filter-btn active" id="flt-pending" onclick="setAdminFilter('pending')">Ожидают проверки</button>
-        <button class="filter-btn" id="flt-all" onclick="setAdminFilter('all')">Все отчеты</button>
+      <div id="my-reports-list"></div>
+    </div>
+  </div>
+
+  <div class="builtin-view" id="view-admin">
+    <div class="panel-wrap">
+      <div class="card">
+        <h4>Панель проверки отчетов (Руководство МДС)</h4>
+        <input type="text" class="inp-field" id="admin-nick" placeholder="Ваш ник проверяющего (например: Начальник МДС | Danila_Borodach)" style="margin-bottom:0;">
+      </div>
+      <div class="flt-bar">
+        <button class="flt-btn active" id="flt-pending" onclick="setAdminFilter('pending')">⏳ Ожидают проверки</button>
+        <button class="flt-btn" id="flt-all" onclick="setAdminFilter('all')">📋 Все отчеты</button>
       </div>
       <div id="admin-reports-list"></div>
     </div>
   </div>
 </div>
-
-<nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('submit', this)"><span>📝</span>Подать отчет</button>
-  <button class="nav-btn" onclick="switchTab('status', this)"><span>🔍</span>Мои вердикты</button>
-  <button class="nav-btn" onclick="switchTab('admin', this)"><span>🛡️</span>Руководство</button>
-</nav>
 <script>
-  const FIREBASE_URL = "https://firebaseio.com";
-  const ADMIN_PASSWORD = "MDS2026";
+  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb.firebaseio.com";
+  const STAFF_PWD = "SKYMDS7564";
+  const ADMIN_PWD = "MDS_LEADER2026";
 
-  let isAdminAuth = false;
-  let adminFilter = 'pending';
+  var staffOk = false;
+  var adminOk = false;
+  var lockMode = 'staff';
+  var nextTarget = '';
+  var adminFilter = 'pending';
 
-  function switchTab(tabName, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-' + tabName).classList.add('active');
-    btn.classList.add('active');
+  function resetViews(btnId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(btnId).classList.add('active');
+    document.getElementById('lock').style.display = 'none';
+    document.getElementById('view-status').style.display = 'none';
+    document.getElementById('view-admin').style.display = 'none';
+    document.getElementById('frame').style.display = 'none';
+  }
 
-    if (tabName === 'admin' && isAdminAuth) loadAdminReports();
-    if (tabName === 'status') {
-      const savedNick = localStorage.getItem('mds_user_nick');
-      if (savedNick && !document.getElementById('search-nick').value) {
-        document.getElementById('search-nick').value = savedNick;
-        checkMyReports();
+  function go(target, mode, btnId) {
+    resetViews(btnId);
+    if (mode === 'none' || (mode === 'staff' && staffOk) || (mode === 'admin' && adminOk)) {
+      if (target === 'ADMIN_PANEL') {
+        document.getElementById('view-admin').style.display = 'block';
+        loadAdminReports();
+      } else {
+        document.getElementById('frame').style.display = 'block';
+        document.getElementById('frame').src = target;
       }
+    } else {
+      lockMode = mode;
+      nextTarget = target;
+      document.getElementById('pwd').value = '';
+      document.getElementById('err').style.display = 'none';
+      document.getElementById('lock-title').innerText = mode === 'admin' ? 'Раздел Руководства МДС' : 'Доступ для основного состава';
+      document.getElementById('lock-desc').innerText = mode === 'admin' ? 'Введите специальный пароль Лидера / Заместителя' : 'Введите пароль основного состава МДС';
+      document.getElementById('lock').style.display = 'flex';
+      document.getElementById('pwd').focus();
     }
   }
 
-  window.onload = () => {
-    const savedNick = localStorage.getItem('mds_user_nick');
-    if (savedNick) {
-      document.getElementById('inp-nick').value = savedNick;
-      document.getElementById('search-nick').value = savedNick;
+  function openBuiltin(viewName, btnId) {
+    resetViews(btnId);
+    document.getElementById('view-' + viewName).style.display = 'block';
+    const saved = localStorage.getItem('mds_user_nick');
+    if (saved && !document.getElementById('search-nick').value) {
+      document.getElementById('search-nick').value = saved;
+      checkMyReports();
     }
-    const savedAdminNick = localStorage.getItem('mds_admin_nick');
-    if (savedAdminNick) {
-      document.getElementById('admin-checker-nick').value = savedAdminNick;
-    }
-  };
+  }
 
-  async function submitReport() {
-    const nick = document.getElementById('inp-nick').value.trim();
-    const type = document.getElementById('inp-type').value;
-    const rank = document.getElementById('inp-rank').value.trim();
-    const proofs = document.getElementById('inp-proofs').value.trim();
-
-    if (!nick || !rank || !proofs) {
-      alert('Заполните все поля перед отправкой!');
-      return;
-    }
-
-    const btn = document.getElementById('btn-send');
-    btn.disabled = true;
-    btn.innerText = 'Отправка...';
-    localStorage.setItem('mds_user_nick', nick);
-
-    const reportData = {
-      nick, type, rank, proofs,
-      status: 'pending',
-      comment: '',
-      checkedBy: '',
-      createdAt: new Date().toLocaleString('ru-RU')
-    };
-
-    try {
-      const res = await fetch(`${FIREBASE_URL}/reports.json`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reportData)
-      });
-      if (!res.ok) throw new Error('Ошибка сети');
-      document.getElementById('inp-proofs').value = '';
-      alert('Отчет отправлен! Статус можно смотреть во вкладке «Мои вердикты».');
-    } catch (e) {
-      alert('Ошибка отправки! Проверьте подключение к интернету.');
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Отправить отчет на проверку';
+  function unlock() {
+    const val = document.getElementById('pwd').value;
+    if (lockMode === 'staff' && val === STAFF_PWD) {
+      staffOk = true;
+      document.getElementById('b3').innerText = '🔓 Полный мануал МДС';
+      document.getElementById('b4').innerText = '🔓 Отчёт МДС (Основа)';
+      document.getElementById('lock').style.display = 'none';
+      document.getElementById('frame').style.display = 'block';
+      document.getElementById('frame').src = nextTarget;
+    } else if (lockMode === 'admin' && val === ADMIN_PWD) {
+      adminOk = true;
+      document.getElementById('b7').innerText = '🛡️ Руководство';
+      document.getElementById('lock').style.display = 'none';
+      document.getElementById('view-admin').style.display = 'block';
+      const savedAdm = localStorage.getItem('mds_admin_nick');
+      if (savedAdm) document.getElementById('admin-nick').value = savedAdm;
+      loadAdminReports();
+    } else {
+      document.getElementById('err').style.display = 'block';
     }
   }
 
   async function checkMyReports() {
-    const searchNick = document.getElementById('search-nick').value.trim().toLowerCase();
-    const listEl = document.getElementById('my-reports-list');
-    if (!searchNick) return alert('Введите игровой ник!');
-
-    localStorage.setItem('mds_user_nick', document.getElementById('search-nick').value.trim());
-    listEl.innerHTML = '<div class="card">Загрузка...</div>';
+    const nick = document.getElementById('search-nick').value.trim();
+    const list = document.getElementById('my-reports-list');
+    if (!nick) return alert('Введите игровой ник!');
+    localStorage.setItem('mds_user_nick', nick);
+    list.innerHTML = '<div class="card">Загрузка данных...</div>';
 
     try {
       const res = await fetch(`${FIREBASE_URL}/reports.json`);
       const data = await res.json();
-      if (!data) return listEl.innerHTML = '<div class="card">Отчетов пока нет.</div>';
+      if (!data) return list.innerHTML = '<div class="card">Отчетов пока нет.</div>';
 
-      const reports = Object.entries(data)
-        .map(([id, item]) => ({ id, ...item }))
-        .filter(item => item.nick && item.nick.toLowerCase() === searchNick)
+      const items = Object.entries(data)
+        .map(([id, r]) => ({ id, ...r }))
+        .filter(r => r.nick && r.nick.toLowerCase() === nick.toLowerCase())
         .reverse();
 
-      if (reports.length === 0) return listEl.innerHTML = '<div class="card">Отчеты с таким ником не найдены.</div>';
+      if (!items.length) return list.innerHTML = '<div class="card">Отчеты с ником <b>' + esc(nick) + '</b> не найдены.</div>';
 
-      listEl.innerHTML = reports.map(r => {
-        let badge = '<span class="badge badge-pending">На проверке</span>';
-        if (r.status === 'approved') badge = '<span class="badge badge-approved">Одобрено</span>';
-        if (r.status === 'rejected') badge = '<span class="badge badge-rejected">Отказано</span>';
+      list.innerHTML = items.map(r => {
+        let badge = '<span class="badge b-wait">На проверке</span>';
+        if (r.status === 'approved') badge = '<span class="badge b-ok">Одобрено</span>';
+        if (r.status === 'rejected') badge = '<span class="badge b-no">Отказано</span>';
 
-        let verdict = '';
+        let note = '';
         if (r.status !== 'pending') {
-          verdict = `<div class="verdict-box">
-            <div><b>Проверил:</b> ${escapeHtml(r.checkedBy || 'Руководство')}</div>
-            <div style="margin-top:4px;"><b>Вердикт / Недостатки:</b> ${escapeHtml(r.comment || 'Без замечаний')}</div>
+          note = `<div class="verdict-note">
+            <div><b>Проверил:</b> ${esc(r.checkedBy || 'Руководство')}</div>
+            <div style="margin-top:4px;"><b>Вердикт / Недостатки:</b> ${esc(r.comment || 'Без замечаний')}</div>
           </div>`;
         }
-
         return `<div class="card">
-          <div class="report-header"><span class="report-nick">${escapeHtml(r.type)}</span>${badge}</div>
-          <div class="report-meta">Звание: ${escapeHtml(r.rank)} • Дата: ${escapeHtml(r.createdAt)}</div>
-          <div class="report-body">${escapeHtml(r.proofs).replace(/\n/g, '<br>')}</div>
-          ${verdict}
+          <div class="rep-top"><b>${esc(r.type || 'Отчёт')}</b>${badge}</div>
+          <div class="rep-meta">Звание: ${esc(r.rank || '-')} • Дата: ${esc(r.createdAt || '')}</div>
+          <div class="rep-text">${esc(r.proofs || '').replace(/\n/g, '<br>')}</div>
+          ${note}
         </div>`;
       }).join('');
     } catch (e) {
-      listEl.innerHTML = '<div class="card">Ошибка загрузки базы данных.</div>';
+      list.innerHTML = '<div class="card">Ошибка связи с базой данных.</div>';
     }
   }
 
-  function loginAdmin() {
-    if (document.getElementById('admin-pass-input').value === ADMIN_PASSWORD) {
-      isAdminAuth = true;
-      document.getElementById('admin-login-box').style.display = 'none';
-      document.getElementById('admin-panel').style.display = 'block';
-      loadAdminReports();
-    } else {
-      alert('Неверный пароль!');
-    }
-  }
-
-  function setAdminFilter(filter) {
-    adminFilter = filter;
-    document.getElementById('flt-pending').classList.toggle('active', filter === 'pending');
-    document.getElementById('flt-all').classList.toggle('active', filter === 'all');
+  function setAdminFilter(flt) {
+    adminFilter = flt;
+    document.getElementById('flt-pending').classList.toggle('active', flt === 'pending');
+    document.getElementById('flt-all').classList.toggle('active', flt === 'all');
     loadAdminReports();
   }
 
   async function loadAdminReports() {
-    const listEl = document.getElementById('admin-reports-list');
-    listEl.innerHTML = '<div class="card">Загрузка рапортов...</div>';
+    const list = document.getElementById('admin-reports-list');
+    list.innerHTML = '<div class="card">Загрузка отчетов...</div>';
 
     try {
       const res = await fetch(`${FIREBASE_URL}/reports.json`);
       const data = await res.json();
-      if (!data) return listEl.innerHTML = '<div class="card">База отчетов пуста.</div>';
+      if (!data) return list.innerHTML = '<div class="card">Отчетов пока нет.</div>';
 
-      let reports = Object.entries(data).map(([id, item]) => ({ id, ...item })).reverse();
-      if (adminFilter === 'pending') reports = reports.filter(r => r.status === 'pending');
-      if (reports.length === 0) return listEl.innerHTML = '<div class="card">Новых непроверенных отчетов нет!</div>';
+      let items = Object.entries(data).map(([id, r]) => ({ id, ...r })).reverse();
+      if (adminFilter === 'pending') items = items.filter(r => r.status === 'pending');
+      if (!items.length) return list.innerHTML = '<div class="card">Непроверенных отчетов нет!</div>';
 
-      listEl.innerHTML = reports.map(r => {
-        let badge = '<span class="badge badge-pending">Ожидает</span>';
-        if (r.status === 'approved') badge = '<span class="badge badge-approved">Одобрено</span>';
-        if (r.status === 'rejected') badge = '<span class="badge badge-rejected">Отказано</span>';
+      list.innerHTML = items.map(r => {
+        let badge = '<span class="badge b-wait">Ожидает</span>';
+        if (r.status === 'approved') badge = '<span class="badge b-ok">Одобрено</span>';
+        if (r.status === 'rejected') badge = '<span class="badge b-no">Отказано</span>';
 
         return `<div class="card">
-          <div class="report-header"><span class="report-nick">${escapeHtml(r.nick)}</span>${badge}</div>
-          <div class="report-meta"><b>${escapeHtml(r.type)}</b> • Звание: ${escapeHtml(r.rank)} • ${escapeHtml(r.createdAt)}</div>
-          <div class="report-body">${escapeHtml(r.proofs).replace(/\n/g, '<br>')}</div>
-          <label>Недостатки / комментарий к вердикту:</label>
-          <textarea id="comment-${r.id}" placeholder="Укажите недостатки или оставьте пустым при одобрении...">${escapeHtml(r.comment || '')}</textarea>
+          <div class="rep-top"><b>${esc(r.nick)}</b>${badge}</div>
+          <div class="rep-meta"><b>${esc(r.type || 'Отчёт')}</b> • Звание: ${esc(r.rank || '-')} • ${esc(r.createdAt || '')}</div>
+          <div class="rep-text">${esc(r.proofs || '').replace(/\n/g, '<br>')}</div>
+          <textarea class="txt-field" id="comm-${r.id}" style="margin-top:10px;" placeholder="Напишите недостатки или комментарий...">${esc(r.comment || '')}</textarea>
           <div class="btn-row">
-            <button class="btn-approve" onclick="sendVerdict('${r.id}', 'approved')">✅ Одобрено</button>
-            <button class="btn-reject" onclick="sendVerdict('${r.id}', 'rejected')">❌ Отказано</button>
+            <button class="action-btn btn-ok" onclick="sendVerdict('${r.id}', 'approved')">✅ Одобрено</button>
+            <button class="action-btn btn-no" onclick="sendVerdict('${r.id}', 'rejected')">❌ Отказано</button>
           </div>
         </div>`;
       }).join('');
     } catch (e) {
-      listEl.innerHTML = '<div class="card">Ошибка загрузки базы.</div>';
+      list.innerHTML = '<div class="card">Ошибка загрузки базы.</div>';
     }
   }
 
-  async function sendVerdict(reportId, newStatus) {
-    const checkerNick = document.getElementById('admin-checker-nick').value.trim();
-    if (!checkerNick) {
-      alert('Сначала впишите свой ник проверяющего сверху!');
-      return document.getElementById('admin-checker-nick').focus();
+  async function sendVerdict(id, status) {
+    const adminNick = document.getElementById('admin-nick').value.trim();
+    if (!adminNick) {
+      alert('Сначала впишите свой ник проверяющего в поле сверху!');
+      return document.getElementById('admin-nick').focus();
     }
-
-    const comment = document.getElementById(`comment-${reportId}`).value.trim();
-    if (newStatus === 'rejected' && !comment) {
-      return alert('При отказе обязательно укажите недостатки в поле комментария!');
+    const comment = document.getElementById('comm-' + id).value.trim();
+    if (status === 'rejected' && !comment) {
+      return alert('При отказе обязательно укажите недостатки!');
     }
-
-    localStorage.setItem('mds_admin_nick', checkerNick);
+    localStorage.setItem('mds_admin_nick', adminNick);
 
     try {
-      const res = await fetch(`${FIREBASE_URL}/reports/${reportId}.json`, {
+      const res = await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          status: newStatus,
+          status: status,
           comment: comment || 'Одобрено без замечаний',
-          checkedBy: checkerNick
+          checkedBy: adminNick
         })
       });
-      if (!res.ok) throw new Error('Ошибка');
-      alert(newStatus === 'approved' ? 'Отчет одобрен!' : 'Отчет отклонен!');
+      if (!res.ok) throw new Error();
+      alert(status === 'approved' ? 'Отчет одобрен!' : 'Отчет отклонен!');
       loadAdminReports();
     } catch (e) {
-      alert('Не удалось сохранить вердикт. Проверьте интернет.');
+      alert('Ошибка сохранения вердикта.');
     }
   }
 
-  function escapeHtml(text) {
-    if (!text) return '';
-    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-    return text.replace(/[&<>"']/g, m => map[m]);
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'>','"':'"',"'":'&#039;' }[m]));
   }
 </script>
+
 </body>
 </html>
