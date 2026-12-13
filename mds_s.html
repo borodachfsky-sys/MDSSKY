@@ -6,60 +6,31 @@
 <title>ДПС • Терминал стажера МДС</title>
 <style>
   :root {
-    --bg: #080b11;
-    --surface: #0f141f;
-    --card: #161d2c;
-    --border: #263147;
-    --primary: #3b82f6;
-    --accent: #0ea5e9;
-    --glow: rgba(59, 130, 246, 0.18);
-    --green: #10b981;
-    --red: #ef4444;
-    --text: #f8fafc;
-    --muted: #94a3b8;
+    --bg: #080b11; --surface: #0f141f; --card: #161d2c; --border: #263147;
+    --primary: #3b82f6; --accent: #0ea5e9; --glow: rgba(59, 130, 246, 0.18);
+    --green: #10b981; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
   body {
     background-color: var(--bg);
     background-image: radial-gradient(#1b2333 1px, transparent 1px);
     background-size: 22px 22px;
-    color: var(--text);
-    margin: 0;
-    padding: 20px;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    color: var(--text); margin: 0; padding: 20px; min-height: 100vh;
+    display: flex; justify-content: center; align-items: center;
   }
   .hud {
-    width: 100%;
-    max-width: 560px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--accent);
-    border-radius: 16px;
-    padding: 26px;
-    box-shadow: 0 25px 65px rgba(0,0,0,0.8);
+    width: 100%; max-width: 560px; background: var(--surface);
+    border: 1px solid var(--border); border-top: 3px solid var(--accent);
+    border-radius: 16px; padding: 26px; box-shadow: 0 25px 65px rgba(0,0,0,0.8);
   }
   .hud-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border);
   }
   .hud-tag {
-    display: inline-block;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: var(--glow);
-    padding: 4px 9px;
-    border-radius: 5px;
-    margin-bottom: 6px;
+    display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--accent); background: var(--glow);
+    padding: 4px 9px; border-radius: 5px; margin-bottom: 6px;
   }
   .hud-title { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: 0.3px; }
   .hud-server { font-size: 11.5px; color: var(--muted); font-weight: 600; text-align: right; }
@@ -80,36 +51,21 @@
   @media (max-width: 480px) { .seg-grid { grid-template-columns: repeat(2, 1fr); } }
 
   .seg-btn {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 10px 6px;
-    border-radius: 9px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    transition: 0.2s;
-    user-select: none;
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 10px 6px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; text-align: center; transition: 0.2s; user-select: none;
   }
   .seg-btn:hover { border-color: var(--primary); color: #fff; }
   .seg-btn.active {
     background: linear-gradient(135deg, var(--primary), var(--accent));
-    border-color: var(--accent);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+    border-color: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
   }
   .seg-btn.all-btn { border-style: dashed; color: var(--accent); }
   .seg-btn.all-btn:hover { background: var(--glow); }
 
   .stage-box {
-    display: none;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: 10px;
-    padding: 13px 15px;
-    margin-bottom: 12px;
+    display: none; background: var(--card); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 10px; padding: 13px 15px; margin-bottom: 12px;
   }
   .stage-box.show { display: block; }
   .st-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
@@ -126,11 +82,9 @@
   .btn-main {
     width: 100%; padding: 14px; margin-top: 8px;
     background: linear-gradient(90deg, var(--primary), var(--accent));
-    color: #fff;
-    border: none; border-radius: 9px;
+    color: #fff; border: none; border-radius: 9px;
     font-size: 14.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-    cursor: pointer; transition: 0.2s;
-    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+    cursor: pointer; transition: 0.2s; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
   }
   .btn-main:hover { filter: brightness(1.08); }
   .btn-main:disabled { background: #334155; box-shadow: none; color: #94a3b8; cursor: not-allowed; }
@@ -140,13 +94,8 @@
   .msg-box.err { display: block; background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid var(--red); }
 
   .credits {
-    margin-top: 18px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255,255,255,0.06);
-    text-align: center;
-    font-size: 11.5px;
-    color: var(--muted);
-    letter-spacing: 0.3px;
+    margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06);
+    text-align: center; font-size: 11.5px; color: var(--muted); letter-spacing: 0.3px;
   }
   .credits span { color: var(--accent); font-weight: 700; }
 </style>
@@ -183,14 +132,14 @@
   <div class="stage-box" id="box2">
     <div class="st-head"><span class="st-title">Эвакуация в г. Арзамас</span><span class="st-badge">ЭТАП 02</span></div>
     <div class="st-desc">• Патруль г. Арзамас на эвакуаторе — 30 мин (доклады каждые 10 мин) + эвакуация 7 авто.</div>
-<div class="st-desc">• /r Докладывает: Фамилия. Начал/Закончил эвакуацию ТС на штрафстоянку.</div>
+    <div class="st-desc">• /r Докладывает: Фамилия. Начал/Закончил эвакуацию ТС на штрафстоянку.</div>
     <input type="text" id="link2" placeholder="Ссылка на скриншоты (Fotora / Pixsafe / Postimages)">
   </div>
 
   <div class="stage-box" id="box3">
     <div class="st-head"><span class="st-title">SOS-вызовы (Отработка вызовов срочной помощи)</span><span class="st-badge">ЭТАП 03</span></div>
     <div class="st-desc">• Отработка вызовов срочной помощи 3 раза.</div>
-<div class="st-desc">• /r Докладывает: Фамилия. Реагирую на вызов срочной помощи.</div>
+    <div class="st-desc">• /r Докладывает: Фамилия. Реагирую на вызов срочной помощи.</div>
     <input type="text" id="link3" placeholder="Ссылка на скриншоты (Fotora / Pixsafe / Postimages)">
   </div>
 
@@ -199,99 +148,112 @@
 
   <div class="credits">Создатель: <span>Начальник МДС Danila_Borodach</span> • 13.12.2026</div>
 </div>
-
 <script>
 (function() {
-  var TOKEN = 'vk1.a.x3dnwDsPXuw9af0U4Mxl0qLUFVCqREzSgs0LLhPHZW1nlghZm4y9uv9kGjQ6pWEMQ3aBd3TWawOuCbwqo5rYULO98_gbai0Gvpz4pHjJPCUWwQEpL10nQNIFUiPzuzSe508VxwkGRnW_zdYzDxKBZMD1wzTAqw7R_ab9BqT5f4igoxyyhemx93hZHXOqYvDHewPjdgUA3Qjmye0FeT9iMw';
-  var IDS = '742660265,839720204,809940113';
-  var state = { 1: true, 2: false, 3: false };
+  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb.firebaseio.com";
+  var active = { 1: true, 2: false, 3: false };
 
-  function setStage(n, val) {
-    state[n] = val;
-    document.getElementById('tab' + n).classList.toggle('active', val);
-    document.getElementById('box' + n).classList.toggle('show', val);
+  function updateUI() {
+    for (var i = 1; i <= 3; i++) {
+      document.getElementById('tab' + i).classList.toggle('active', active[i]);
+      document.getElementById('box' + i).classList.toggle('show', active[i]);
+    }
+    var allOn = active[1] && active[2] && active[3];
+    document.getElementById('tabAll').classList.toggle('active', allOn);
   }
 
-  document.getElementById('tab1').onclick = function() { setStage(1, !state[1]); };
-  document.getElementById('tab2').onclick = function() { setStage(2, !state[2]); };
-  document.getElementById('tab3').onclick = function() { setStage(3, !state[3]); };
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('tab' + i).onclick = function() {
+      active[i] = !active[i];
+      if (!active[1] && !active[2] && !active[3]) active[i] = true;
+      updateUI();
+    };
+  }
+
   document.getElementById('tabAll').onclick = function() {
-    var allOn = state[1] && state[2] && state[3];
-    setStage(1, !allOn);
-    setStage(2, !allOn);
-    setStage(3, !allOn);
+    var allOn = active[1] && active[2] && active[3];
+    active = { 1: !allOn, 2: !allOn, 3: !allOn };
+    if (!active[1]) active[1] = true;
+    updateUI();
   };
 
-  document.getElementById('btnSend').onclick = function() {
+  // Автоподстановка ника из памяти
+  var savedNick = localStorage.getItem('mds_user_nick');
+  if (savedNick) document.getElementById('nick').value = savedNick;
+
+  function showAlert(text, ok) {
+    var box = document.getElementById('alert');
+    box.innerText = text;
+    box.className = 'msg-box ' + (ok ? 'ok' : 'err');
+  }
+
+  document.getElementById('btnSend').onclick = async function() {
     var nick = document.getElementById('nick').value.trim();
     var partner = document.getElementById('partner').value.trim() || '-';
-    var al = document.getElementById('alert');
+
+    if (!nick) {
+      showAlert('Укажите ваш игровой никнейм!', false);
+      return;
+    }
+
+    var selectedStages = [];
+    var proofsLines = ['Инструктор / Напарник: ' + partner];
+
+    if (active[1]) {
+      var l1 = document.getElementById('link1').value.trim();
+      if (!l1) return showAlert('Вставьте ссылку для Этапа 01!', false);
+      selectedStages.push('Этап 01');
+      proofsLines.push('Этап 01 (Теория и лекция): ' + l1);
+    }
+    if (active[2]) {
+      var l2 = document.getElementById('link2').value.trim();
+      if (!l2) return showAlert('Вставьте ссылку для Этапа 02!', false);
+      selectedStages.push('Этап 02');
+      proofsLines.push('Этап 02 (Эвакуация г. Арзамас): ' + l2);
+    }
+    if (active[3]) {
+      var l3 = document.getElementById('link3').value.trim();
+      if (!l3) return showAlert('Вставьте ссылку для Этапа 03!', false);
+      selectedStages.push('Этап 03');
+      proofsLines.push('Этап 03 (SOS-вызовы): ' + l3);
+    }
+
     var btn = document.getElementById('btnSend');
+    btn.disabled = true;
+    btn.innerText = 'Отправка в базу...';
+    localStorage.setItem('mds_user_nick', nick);
 
-    if (!nick) { al.className = 'msg-box err'; al.innerText = '❌ Укажите ваш игровой Nick_Name!'; return; }
+    var reportData = {
+      nick: nick,
+      type: 'Стажировка МДС (' + selectedStages.join(', ') + ')',
+      rank: 'Стажёр МДС',
+      proofs: proofsLines.join('\n'),
+      status: 'pending',
+      comment: '',
+      checkedBy: '',
+      createdAt: new Date().toLocaleString('ru-RU')
+    };
 
-    var titles = { 1: 'Этап 01 (Теория и лекция)', 2: 'Этап 02 (Эвакуация г. Арзамас)', 3: 'Этап 03 (Мотобат)' };
-    var body = '';
-    var count = 0;
+    try {
+      var res = await fetch(FIREBASE_URL + '/reports.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reportData)
+      });
+      if (!res.ok) throw new Error('Ошибка сети');
 
-    for (var i = 1; i <= 3; i++) {
-      if (state[i]) {
-        var url = document.getElementById('link' + i).value.trim();
-        if (!url) { al.className = 'msg-box err'; al.innerText = '❌ Вставьте ссылку для этапа 0' + i; return; }
-        body += '✅ ' + titles[i] + ':\n' + url + '\n\n';
-        count++;
-      }
-    }
-    if (!count) { al.className = 'msg-box err'; al.innerText = '❌ Выберите хотя бы один этап!'; return; }
-
-    btn.disabled = true; btn.innerText = 'Передача в ВК...'; al.className = 'msg-box';
-    var badge = count === 3 ? ' [ПОЛНЫЙ КУРС]' : '';
-    var msg = '🚔 РАПОРТ СТАЖЕРА МДС' + badge + '\n━━━━━━━━━━━━━━━━━━━━\n👤 Сотрудник: ' + nick + '\n🤝 Напарник / Инструктор: ' + partner + '\n\n' + body.trim() + '\n━━━━━━━━━━━━━━━━━━━━\n#СтажировкаМДС #ГАИ_SKY';
-
-    var list = IDS.split(',');
-    var done = 0;
-    var errs = [];
-
-    function sendOne(uid) {
-      var cb = 'vk_' + uid + '_' + Math.floor(Math.random() * 1000000);
-      window[cb] = function(res) {
-        delete window[cb];
-        if (sc.parentNode) sc.parentNode.removeChild(sc);
-        done++;
-        if (!res.response) errs.push(uid + ': ' + (res.error ? res.error.error_msg : 'ошибка'));
-        if (done === list.length) {
-          btn.disabled = false; btn.innerText = 'Отправить рапорт руководству';
-          if (errs.length === 0) {
-            al.className = 'msg-box ok'; al.innerText = '✅ Рапорт успешно доставлен руководству отдела, его проверят в скором времени!';
-            document.getElementById('link1').value = '';
-            document.getElementById('link2').value = '';
-            document.getElementById('link3').value = '';
-          } else {
-            al.className = 'msg-box err'; al.innerText = '⚠️ Ошибка доставки: ' + errs.join('; ');
-          }
-        }
-      };
-      var host = 'api.' + 'vk.' + 'com';
-      var url = 'https://' + host + '/method/messages.send?peer_id=' + encodeURIComponent(uid) +
-        '&random_id=' + Math.floor(Math.random() * 2000000000) +
-        '&message=' + encodeURIComponent(msg) +
-        '&access_token=' + encodeURIComponent(TOKEN) +
-        '&v=5.199&callback=' + cb;
-      var sc = document.createElement('script');
-      sc.src = url;
-      sc.onerror = function() {
-        done++; errs.push(uid + ': сбой сети');
-        if (done === list.length) { btn.disabled = false; btn.innerText = 'Отправить рапорт руководству'; al.className = 'msg-box err'; al.innerText = '❌ Сбой сети'; }
-      };
-      document.body.appendChild(sc);
-    }
-
-    for (var k = 0; k < list.length; k++) {
-      sendOne(list[k].trim());
+      document.getElementById('link1').value = '';
+      document.getElementById('link2').value = '';
+      document.getElementById('link3').value = '';
+      showAlert('Рапорт успешно отправлен! Статус можно проверить во вкладке «🔍 Вердикты».', true);
+    } catch (e) {
+      showAlert('Ошибка соединения с сервером. Проверьте интернет.', false);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Отправить рапорт руководству';
     }
   };
 })();
 </script>
 </body>
 </html>
-
