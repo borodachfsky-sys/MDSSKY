@@ -7,6 +7,12 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body, html { width: 100%; height: 100%; background: #0b131e; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
 
+  .news-banner {
+    background: linear-gradient(90deg, #0369a1, #0284c7);
+    color: #fff; padding: 7px 16px; font-size: 13px; font-weight: 600;
+    text-align: center; display: none; border-bottom: 1px solid #38bdf8; flex-shrink: 0;
+  }
+
   .topbar {
     height: 52px; background: #101b2b; border-bottom: 1px solid #1e314d;
     display: flex; align-items: center; padding: 0 16px; gap: 8px; flex-shrink: 0; overflow-x: auto;
@@ -23,7 +29,7 @@
   .tab-btn.admin-btn { border-color: #eab308; color: #fde047; }
   .tab-btn.admin-btn.active { background: #ca8a04; color: #fff; border-color: #fde047; }
 
-  .content { flex: 1; width: 100%; height: calc(100% - 52px); position: relative; }
+  .content { flex: 1; width: 100%; position: relative; overflow: hidden; }
   iframe { width: 100%; height: 100%; border: none; display: block; }
 
   .lock-screen, .builtin-view { position: absolute; inset: 0; background: #0b131e; display: none; z-index: 10; }
@@ -44,19 +50,19 @@
   }
   .error-msg { color: #f87171; font-size: 13px; margin-top: 10px; display: none; }
 
-  .builtin-view { overflow-y: auto; padding: 24px 16px; }
-  .panel-wrap { max-width: 720px; margin: 0 auto; }
-  .card { background: #132033; border: 1px solid #253b5c; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
-  .card h4 { color: #38bdf8; margin-bottom: 12px; font-size: 16px; }
+  .builtin-view { overflow-y: auto; padding: 20px 16px; }
+  .panel-wrap { max-width: 780px; margin: 0 auto; }
+  .card { background: #132033; border: 1px solid #253b5c; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .card h4 { color: #38bdf8; margin-bottom: 10px; font-size: 15px; }
   .inp-field, .txt-field, .sel-field {
     width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #263c5e;
-    background: #0b131e; color: #fff; font-size: 14px; outline: none; margin-bottom: 10px;
+    background: #0b131e; color: #fff; font-size: 13.5px; outline: none; margin-bottom: 10px;
   }
   .inp-field:focus, .txt-field:focus, .sel-field:focus { border-color: #38bdf8; }
-  .txt-field { min-height: 75px; resize: vertical; }
+  .txt-field { min-height: 70px; resize: vertical; }
   .action-btn {
-    padding: 10px 16px; border-radius: 6px; border: none; background: #0284c7;
-    color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s;
+    padding: 9px 14px; border-radius: 6px; border: none; background: #0284c7;
+    color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s;
   }
   .action-btn:hover { background: #0369a1; }
   .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
@@ -64,25 +70,45 @@
   .btn-ok:hover { background: #15803d; }
   .btn-no { background: #dc2626; flex: 1; }
   .btn-no:hover { background: #b91c1c; }
+  .btn-gold { background: #d97706; flex: 1; }
+  .btn-gold:hover { background: #b45309; }
   .btn-close-rep { background: #475569; flex: 1; border: 1px solid #64748b; }
-  .btn-close-rep:hover { background: #334155; }
 
-  .badge { padding: 3px 9px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+  .admin-nav { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .sub-tab { background: #17253b; color: #cbd5e1; border: 1px solid #263c5e; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .sub-tab.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+
+  .tpl-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+  .tpl-chip { background: #1e293b; border: 1px solid #334155; color: #94a3b8; font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer; }
+  .tpl-chip:hover { border-color: #38bdf8; color: #fff; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 600px) { .stats-row { grid-template-columns: 1fr; } }
+  .stat-box { background: #0b131e; border: 1px solid #263c5e; border-radius: 8px; padding: 12px; text-align: center; }
+  .stat-box b { display: block; font-size: 20px; color: #38bdf8; margin-top: 4px; }
+  .stat-box span { font-size: 12px; color: #94a3b8; }
+
+  .badge { padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; margin-left: 5px; }
   .b-wait { background: rgba(234, 179, 8, 0.2); color: #fde047; }
   .b-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
   .b-no { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-  .b-locked { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; margin-left: 6px; }
-  .rep-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .b-paid { background: rgba(245, 158, 11, 0.25); color: #fbbf24; }
+  .b-locked { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+  .rep-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
   .rep-meta { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
   .rep-text { background: #0b131e; padding: 10px; border-radius: 6px; font-size: 13px; line-height: 1.5; border: 1px solid #1e314d; word-break: break-word; }
   .verdict-note { margin-top: 10px; padding: 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; font-size: 13px; }
-  .closed-banner { margin-top: 10px; padding: 9px 12px; border-radius: 6px; background: rgba(148, 163, 184, 0.1); border: 1px dashed #475569; color: #94a3b8; font-size: 12.5px; text-align: center; font-weight: 600; }
-  .flt-bar { display: flex; gap: 8px; margin-bottom: 14px; }
-  .flt-btn { background: #17253b; color: #cbd5e1; border: 1px solid #263c5e; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-  .flt-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .closed-banner { margin-top: 10px; padding: 8px; border-radius: 6px; background: rgba(148, 163, 184, 0.1); border: 1px dashed #475569; color: #94a3b8; font-size: 12px; text-align: center; }
+
+  .roster-grid { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr auto; gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 600px) { .roster-grid { grid-template-columns: 1fr; } }
+  .member-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #0b131e; border: 1px solid #1e314d; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
 </style>
 </head>
 <body>
+
+<div class="news-banner" id="global-news"></div>
 
 <div class="topbar">
   <div class="logo">МДС | AMAZING SKY</div>
@@ -113,42 +139,96 @@
   <div class="builtin-view" id="view-status">
     <div class="panel-wrap">
       <div class="card">
-        <h4>Проверка статуса отчетов и стажировок</h4>
+        <h4>Личный кабинет сотрудника МДС</h4>
         <input type="text" class="inp-field" id="search-nick" placeholder="Введите ваш игровой ник (например: Danila_Borodach)">
-        <button class="action-btn" onclick="checkMyReports()">Найти мои отчеты</button>
+        <button class="action-btn" onclick="checkMyReports()">Проверить статус и выговоры</button>
       </div>
+      <div id="my-member-info"></div>
       <div id="my-reports-list"></div>
     </div>
   </div>
 
   <div class="builtin-view" id="view-admin">
     <div class="panel-wrap">
-      <div class="card">
-        <h4>Проверяющий от лица руководства МДС</h4>
+      <div class="card" style="padding: 14px;">
+        <h4 style="margin-bottom:8px;">Проверяющий от лица руководства МДС</h4>
         <select class="sel-field" id="admin-nick" style="margin-bottom:0;" onchange="localStorage.setItem('mds_admin_nick', this.value)">
           <option value="Начальник МДС | Danila_Borodach">Начальник МДС | Danila_Borodach</option>
           <option value="Первый заместитель МДС | Mitya_Dinasty">Первый заместитель МДС | Mitya_Dinasty</option>
           <option value="Второй заместитель МДС | Sergei_Maslov">Второй заместитель МДС | Sergei_Maslov</option>
         </select>
       </div>
-      <div class="flt-bar">
-        <button class="flt-btn active" id="flt-pending" onclick="setAdminFilter('pending')">⏳ Ожидают проверки</button>
-        <button class="flt-btn" id="flt-all" onclick="setAdminFilter('all')">📋 Все отчеты</button>
+
+      <div class="admin-nav">
+        <button class="sub-tab active" id="st-reports" onclick="switchAdminSub('reports')">📋 Проверка отчётов</button>
+        <button class="sub-tab" id="st-roster" onclick="switchAdminSub('roster')">👥 Состав и выговоры</button>
+        <button class="sub-tab" id="st-stats" onclick="switchAdminSub('stats')">📊 Статистика замов и Объявление</button>
       </div>
-      <div id="admin-reports-list"></div>
+
+      <div id="admin-sub-reports">
+        <div class="admin-nav" style="margin-bottom:10px;">
+          <button class="sub-tab active" id="flt-pending" onclick="setAdminFilter('pending')">⏳ Ожидают проверки</button>
+          <button class="sub-tab" id="flt-all" onclick="setAdminFilter('all')">📂 Все отчёты</button>
+        </div>
+        <div id="admin-reports-list"></div>
+      </div>
+
+      <div id="admin-sub-roster" style="display:none;">
+        <div class="card">
+          <h4>Добавить сотрудника в реестр МДС</h4>
+          <div class="roster-grid">
+            <input type="text" class="inp-field" id="m-nick" placeholder="Ник (Ivan_Ivanov)" style="margin:0;">
+            <select class="sel-field" id="m-role" style="margin:0;">
+              <option value="Стажёр МДС">Стажёр МДС</option>
+              <option value="Инспектор МДС">Инспектор МДС</option>
+              <option value="Старший инспектор МДС">Старший инспектор МДС</option>
+              <option value="Инструктор МДС">Инструктор МДС</option>
+            </select>
+            <input type="text" class="inp-field" id="m-vk" placeholder="VK ID (цифры)" style="margin:0;">
+            <button class="action-btn" onclick="addMember()">+ Добавить</button>
+          </div>
+        </div>
+        <div id="roster-list"></div>
+      </div>
+
+      <div id="admin-sub-stats" style="display:none;">
+        <div class="card">
+          <h4>Статистика проверенных отчётов руководством</h4>
+          <div class="stats-row" id="admin-stats-boxes"></div>
+        </div>
+        <div class="card">
+          <h4>Объявление дня (видит весь состав сверху экрана)</h4>
+          <input type="text" class="inp-field" id="news-input" placeholder="Например: Сегодня в 19:00 общий строй на парковке ДПС!">
+          <div class="btn-row">
+            <button class="action-btn btn-ok" onclick="saveNews()">📢 Опубликовать объявление</button>
+            <button class="action-btn btn-no" onclick="clearNews()">🗑 Убрать объявление</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 <script>
-  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb.firebaseio.com/";
+  const FIREBASE_URL = "https://firebaseio.com";
   const STAFF_PWD = "SKYMDS7564";
   const ADMIN_PWD = "MDS_LEADER2026";
 
-  var staffOk = false;
-  var adminOk = false;
-  var lockMode = 'staff';
-  var nextTarget = '';
-  var adminFilter = 'pending';
+  var staffOk = false, adminOk = false, lockMode = 'staff', nextTarget = '', adminFilter = 'pending';
+
+  async function loadGlobalNews() {
+    try {
+      const res = await fetch(`${FIREBASE_URL}/settings/news.json`);
+      const text = await res.json();
+      const banner = document.getElementById('global-news');
+      if (text) {
+        banner.innerText = '📢 ' + text;
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
+      }
+    } catch (e) {}
+  }
+  loadGlobalNews();
 
   function resetViews(btnId) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -170,8 +250,7 @@
         document.getElementById('frame').src = target;
       }
     } else {
-      lockMode = mode;
-      nextTarget = target;
+      lockMode = mode; nextTarget = target;
       document.getElementById('pwd').value = '';
       document.getElementById('err').style.display = 'none';
       document.getElementById('lock-title').innerText = mode === 'admin' ? 'Раздел Руководства МДС' : 'Доступ для основного состава';
@@ -213,48 +292,19 @@
     }
   }
 
-  async function checkMyReports() {
-    const nick = document.getElementById('search-nick').value.trim();
-    const list = document.getElementById('my-reports-list');
-    if (!nick) return alert('Введите игровой ник!');
-    localStorage.setItem('mds_user_nick', nick);
-    list.innerHTML = '<div class="card">Загрузка данных...</div>';
+  function switchAdminSub(sub) {
+    ['reports', 'roster', 'stats'].forEach(s => {
+      document.getElementById('st-' + s).classList.toggle('active', s === sub);
+      document.getElementById('admin-sub-' + s).style.display = (s === sub) ? 'block' : 'none';
+    });
+    if (sub === 'reports') loadAdminReports();
+    if (sub === 'roster') loadRoster();
+    if (sub === 'stats') loadAdminStats();
+  }
 
-    try {
-      const res = await fetch(`${FIREBASE_URL}/reports.json`);
-      const data = await res.json();
-      if (!data) return list.innerHTML = '<div class="card">Отчетов пока нет.</div>';
-
-      const items = Object.entries(data)
-        .map(([id, r]) => ({ id, ...r }))
-        .filter(r => r.nick && r.nick.toLowerCase() === nick.toLowerCase())
-        .reverse();
-
-      if (!items.length) return list.innerHTML = '<div class="card">Отчеты с ником <b>' + esc(nick) + '</b> не найдены.</div>';
-
-      list.innerHTML = items.map(r => {
-        let badge = '<span class="badge b-wait">На проверке</span>';
-        if (r.status === 'approved') badge = '<span class="badge b-ok">Одобрено</span>';
-        if (r.status === 'rejected') badge = '<span class="badge b-no">Отказано</span>';
-        if (r.closed) badge += '<span class="badge b-locked">🔒 Закрыт</span>';
-
-        let note = '';
-        if (r.status !== 'pending') {
-          note = `<div class="verdict-note">
-            <div><b>Проверил:</b> ${esc(r.checkedBy || 'Руководство')}</div>
-            <div style="margin-top:4px;"><b>Вердикт / Недостатки:</b> ${esc(r.comment || 'Без замечаний')}</div>
-          </div>`;
-        }
-        return `<div class="card">
-          <div class="rep-top"><b>${esc(r.type || 'Отчёт')}</b><div>${badge}</div></div>
-          <div class="rep-meta">Звание: ${esc(r.rank || '-')} • Дата: ${esc(r.createdAt || '')}</div>
-          <div class="rep-text">${esc(r.proofs || '').replace(/\n/g, '<br>')}</div>
-          ${note}
-        </div>`;
-      }).join('');
-    } catch (e) {
-      list.innerHTML = '<div class="card">Ошибка связи с базой данных.</div>';
-    }
+  function addTpl(id, text) {
+    const el = document.getElementById('comm-' + id);
+    el.value = el.value ? (el.value + ', ' + text) : ('Отказано: ' + text);
   }
 
   function setAdminFilter(flt) {
@@ -267,7 +317,6 @@
   async function loadAdminReports() {
     const list = document.getElementById('admin-reports-list');
     list.innerHTML = '<div class="card">Загрузка отчетов...</div>';
-
     try {
       const res = await fetch(`${FIREBASE_URL}/reports.json`);
       const data = await res.json();
@@ -278,92 +327,228 @@
       if (!items.length) return list.innerHTML = '<div class="card">Непроверенных отчетов нет!</div>';
 
       list.innerHTML = items.map(r => {
-        let badge = '<span class="badge b-wait">Ожидает</span>';
-        if (r.status === 'approved') badge = '<span class="badge b-ok">Одобрено</span>';
-        if (r.status === 'rejected') badge = '<span class="badge b-no">Отказано</span>';
-        if (r.closed) badge += '<span class="badge b-locked">🔒 Закрыт</span>';
+        let badges = '<span class="badge b-wait">Ожидает</span>';
+        if (r.status === 'approved') badges = '<span class="badge b-ok">Одобрено</span>';
+        if (r.status === 'rejected') badges = '<span class="badge b-no">Отказано</span>';
+        if (r.paid) badges += '<span class="badge b-paid">💰 Премия выплачена</span>';
+        if (r.closed) badges += '<span class="badge b-locked">🔒 Закрыт</span>';
 
-        let controlsHtml = '';
+        let controls = '';
         if (r.closed) {
-          controlsHtml = `
-            <div class="verdict-note">
-              <div><b>Проверил:</b> ${esc(r.checkedBy || 'Руководство')}</div>
-              <div style="margin-top:4px;"><b>Вердикт / Недостатки:</b> ${esc(r.comment || 'Без замечаний')}</div>
-            </div>
-            <div class="closed-banner">🔒 Отчёт закрыт и заблокирован от изменений</div>
-          `;
+          controls = `<div class="verdict-note"><b>Проверил:</b> ${esc(r.checkedBy)}<br><b>Вердикт:</b> ${esc(r.comment)}</div>
+                      <div class="closed-banner">🔒 Отчёт закрыт и заблокирован от изменений</div>`;
         } else {
-          const closeBtn = (r.status !== 'pending')
-            ? `<button class="action-btn btn-close-rep" onclick="closeReport('${r.id}')">🔒 Закрыть отчет</button>`
-            : '';
-          controlsHtml = `
-            <textarea class="txt-field" id="comm-${r.id}" style="margin-top:10px;" placeholder="Напишите недостатки или комментарий...">${esc(r.comment || '')}</textarea>
+          const payBtn = (r.status === 'approved' && !r.paid) ? `<button class="action-btn btn-gold" onclick="markPaid('${r.id}')">💰 Выплатил премию</button>` : '';
+          const closeBtn = (r.status !== 'pending') ? `<button class="action-btn btn-close-rep" onclick="closeReport('${r.id}')">🔒 Закрыть</button>` : '';
+          controls = `
+            <div class="tpl-row">
+              <span class="tpl-chip" onclick="addTpl('${r.id}', 'нет /time на скриншотах')">+ Нет /time</span>
+              <span class="tpl-chip" onclick="addTpl('${r.id}', 'нерабочая ссылка на доказательства')">+ Нерабочая ссылка</span>
+              <span class="tpl-chip" onclick="addTpl('${r.id}', 'не хватает скриншотов работы')">+ Не хватает скринов</span>
+              <span class="tpl-chip" onclick="addTpl('${r.id}', 'нарушен интервал докладов в рацию')">+ Интервал докладов</span>
+            </div>
+            <textarea class="txt-field" id="comm-${r.id}" placeholder="Напишите недостатки или комментарий...">${esc(r.comment || '')}</textarea>
             <div class="btn-row">
               <button class="action-btn btn-ok" onclick="sendVerdict('${r.id}', 'approved')">✅ Одобрено</button>
               <button class="action-btn btn-no" onclick="sendVerdict('${r.id}', 'rejected')">❌ Отказано</button>
-              ${closeBtn}
-            </div>
-          `;
+              ${payBtn}${closeBtn}
+            </div>`;
         }
-
         return `<div class="card">
-          <div class="rep-top"><b>${esc(r.nick)}</b><div>${badge}</div></div>
-          <div class="rep-meta"><b>${esc(r.type || 'Отчёт')}</b> • Звание: ${esc(r.rank || '-')} • ${esc(r.createdAt || '')}</div>
+          <div class="rep-top"><b>${esc(r.nick)}</b><div>${badges}</div></div>
+          <div class="rep-meta"><b>${esc(r.type || 'Отчёт')}</b> • ${esc(r.rank || '-')} • ${esc(r.createdAt || '')}</div>
           <div class="rep-text">${esc(r.proofs || '').replace(/\n/g, '<br>')}</div>
-          ${controlsHtml}
+          ${controls}
         </div>`;
       }).join('');
-    } catch (e) {
-      list.innerHTML = '<div class="card">Ошибка загрузки базы.</div>';
-    }
+    } catch (e) { list.innerHTML = '<div class="card">Ошибка загрузки базы.</div>'; }
   }
-
   async function sendVerdict(id, status) {
     const adminNick = document.getElementById('admin-nick').value;
     const comment = document.getElementById('comm-' + id).value.trim();
-    if (status === 'rejected' && !comment) {
-      return alert('При отказе обязательно укажите недостатки!');
-    }
+    if (status === 'rejected' && !comment) return alert('При отказе обязательно укажите недостатки!');
     localStorage.setItem('mds_admin_nick', adminNick);
 
-    try {
-      const res = await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          status: status,
-          comment: comment || 'Одобрено без замечаний',
-          checkedBy: adminNick
-        })
-      });
-      if (!res.ok) throw new Error();
-      alert(status === 'approved' ? 'Отчет одобрен! Теперь вы можете закрыть его от изменений.' : 'Отчет отклонен! Теперь вы можете закрыть его от изменений.');
-      loadAdminReports();
-    } catch (e) {
-      alert('Ошибка сохранения вердикта.');
-    }
+    await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, comment: comment || 'Одобрено без замечаний', checkedBy: adminNick })
+    });
+    loadAdminReports();
+  }
+
+  async function markPaid(id) {
+    await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paid: true })
+    });
+    loadAdminReports();
   }
 
   async function closeReport(id) {
-    if (!confirm('Закрыть отчет? После закрытия изменить вердикт или комментарий будет невозможно!')) return;
+    if (!confirm('Закрыть отчет? После закрытия изменить его будет невозможно!')) return;
+    await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ closed: true })
+    });
+    loadAdminReports();
+  }
+
+  async function checkMyReports() {
+    const nick = document.getElementById('search-nick').value.trim();
+    const list = document.getElementById('my-reports-list');
+    const memBox = document.getElementById('my-member-info');
+    if (!nick) return alert('Введите игровой ник!');
+    localStorage.setItem('mds_user_nick', nick);
+    list.innerHTML = '<div class="card">Загрузка...</div>';
+    memBox.innerHTML = '';
 
     try {
-      const res = await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
-        method: 'PATCH',
+      const [repRes, memRes] = await Promise.all([
+        fetch(`${FIREBASE_URL}/reports.json`),
+        fetch(`${FIREBASE_URL}/roster.json`)
+      ]);
+      const repData = await repRes.json();
+      const memData = await memRes.json();
+
+      if (memData) {
+        const found = Object.values(memData).find(m => m.nick && m.nick.toLowerCase() === nick.toLowerCase());
+        if (found) {
+          memBox.innerHTML = `<div class="card" style="border-left:3px solid #38bdf8;">
+            <b>Карточка сотрудника:</b> ${esc(found.nick)} (${esc(found.role)})<br>
+            <span style="font-size:13px;color:#94a3b8;">Активные выговоры: <b style="color:${found.warns > 0 ? '#f87171' : '#4ade80'}">${found.warns || 0} / 3</b> ${found.warnReason ? '(' + esc(found.warnReason) + ')' : ''}</span>
+          </div>`;
+        }
+      }
+
+      if (!repData) return list.innerHTML = '<div class="card">Отчетов пока нет.</div>';
+      const items = Object.entries(repData).map(([id, r]) => ({ id, ...r }))
+        .filter(r => r.nick && r.nick.toLowerCase() === nick.toLowerCase()).reverse();
+
+      if (!items.length) return list.innerHTML = '<div class="card">Отчеты с ником <b>' + esc(nick) + '</b> не найдены.</div>';
+
+      list.innerHTML = items.map(r => {
+        let b = '<span class="badge b-wait">На проверке</span>';
+        if (r.status === 'approved') b = '<span class="badge b-ok">Одобрено</span>';
+        if (r.status === 'rejected') b = '<span class="badge b-no">Отказано</span>';
+        if (r.paid) b += '<span class="badge b-paid">💰 Премия выплачена</span>';
+
+        const note = r.status !== 'pending' ? `<div class="verdict-note"><b>Проверил:</b> ${esc(r.checkedBy)}<br><b>Вердикт / Недостатки:</b> ${esc(r.comment)}</div>` : '';
+        return `<div class="card">
+          <div class="rep-top"><b>${esc(r.type || 'Отчёт')}</b><div>${b}</div></div>
+          <div class="rep-meta">${esc(r.rank || '-')} • ${esc(r.createdAt || '')}</div>
+          <div class="rep-text">${esc(r.proofs || '').replace(/\n/g, '<br>')}</div>
+          ${note}
+        </div>`;
+      }).join('');
+    } catch (e) { list.innerHTML = '<div class="card">Ошибка связи с базой.</div>'; }
+  }
+
+  async function addMember() {
+    const nick = document.getElementById('m-nick').value.trim();
+    const role = document.getElementById('m-role').value;
+    const vkId = document.getElementById('m-vk').value.trim();
+    if (!nick) return alert('Введите ник сотрудника!');
+
+    await fetch(`${FIREBASE_URL}/roster.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nick, role, vkId, warns: 0, warnReason: '' })
+    });
+    document.getElementById('m-nick').value = '';
+    document.getElementById('m-vk').value = '';
+    loadRoster();
+  }
+
+  async function loadRoster() {
+    const box = document.getElementById('roster-list');
+    box.innerHTML = '<div class="card">Загрузка состава...</div>';
+    const res = await fetch(`${FIREBASE_URL}/roster.json`);
+    const data = await res.json();
+    if (!data) return box.innerHTML = '<div class="card">Список состава пуст.</div>';
+
+    box.innerHTML = Object.entries(data).map(([id, m]) => `
+      <div class="member-row">
+        <div>
+          <b>${esc(m.nick)}</b> <span style="color:#38bdf8;font-size:12px;">(${esc(m.role)})</span>
+          <div style="font-size:12px;color:#94a3b8;">Выговоры: <b style="color:${m.warns > 0 ? '#f87171' : '#4ade80'}">${m.warns || 0}/3</b> ${m.warnReason ? '• ' + esc(m.warnReason) : ''} ${m.vkId ? '• VK ID: ' + esc(m.vkId) : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="action-btn btn-gold" style="padding:6px 10px;font-size:12px;" onclick="changeWarn('${id}', ${(m.warns || 0) + 1})">+ Выговор</button>
+          <button class="action-btn" style="padding:6px 10px;font-size:12px;" onclick="changeWarn('${id}', ${Math.max(0, (m.warns || 0) - 1)})">- Снять</button>
+          <button class="action-btn btn-no" style="padding:6px 10px;font-size:12px;" onclick="fireMember('${id}', '${esc(m.nick)}', '${esc(m.vkId || '')}')">🚫 Уволить</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function changeWarn(id, newWarns) {
+    if (newWarns > 3) return alert('Максимум 3 выговора! Пора увольнять сотрудника.');
+    const reason = newWarns > 0 ? (prompt('Укажите причину выговора (или оставьте пустым):') || '') : '';
+    await fetch(`${FIREBASE_URL}/roster/${id}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ warns: newWarns, warnReason: reason })
+    });
+    loadRoster();
+  }
+
+  async function fireMember(id, nick, vkId) {
+    if (!confirm(`Уволить ${nick} из МДС? Если указан VK ID, задача на кик из беседы уйдет боту.`)) return;
+    await fetch(`${FIREBASE_URL}/roster/${id}.json`, { method: 'DELETE' });
+    if (vkId) {
+      await fetch(`${FIREBASE_URL}/kick_queue.json`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ closed: true })
+        body: JSON.stringify({ nick, vkId, by: document.getElementById('admin-nick').value, time: new Date().toLocaleString('ru-RU') })
       });
-      if (!res.ok) throw new Error();
-      loadAdminReports();
-    } catch (e) {
-      alert('Ошибка при закрытии отчета.');
     }
+    loadRoster();
+  }
+
+  async function loadAdminStats() {
+    const res = await fetch(`${FIREBASE_URL}/reports.json`);
+    const data = await res.json();
+    const counts = { 'Danila_Borodach': 0, 'Mitya_Dinasty': 0, 'Sergei_Maslov': 0 };
+    if (data) {
+      Object.values(data).forEach(r => {
+        if (r.status !== 'pending' && r.checkedBy) {
+          if (r.checkedBy.includes('Danila_Borodach')) counts['Danila_Borodach']++;
+          if (r.checkedBy.includes('Mitya_Dinasty')) counts['Mitya_Dinasty']++;
+          if (r.checkedBy.includes('Sergei_Maslov')) counts['Sergei_Maslov']++;
+        }
+      });
+    }
+    document.getElementById('admin-stats-boxes').innerHTML = `
+      <div class="stat-box"><span>Начальник МДС<br>Danila_Borodach</span><b>${counts['Danila_Borodach']}</b></div>
+      <div class="stat-box"><span>Первый зам. МДС<br>Mitya_Dinasty</span><b>${counts['Mitya_Dinasty']}</b></div>
+      <div class="stat-box"><span>Второй зам. МДС<br>Sergei_Maslov</span><b>${counts['Sergei_Maslov']}</b></div>
+    `;
+  }
+
+  async function saveNews() {
+    const text = document.getElementById('news-input').value.trim();
+    if (!text) return alert('Введите текст объявления!');
+    await fetch(`${FIREBASE_URL}/settings/news.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(text)
+    });
+    loadGlobalNews();
+    alert('Объявление опубликовано для всего состава!');
+  }
+
+  async function clearNews() {
+    await fetch(`${FIREBASE_URL}/settings/news.json`, { method: 'DELETE' });
+    document.getElementById('news-input').value = '';
+    loadGlobalNews();
   }
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m]));
   }
 </script>
-
 </body>
 </html>
