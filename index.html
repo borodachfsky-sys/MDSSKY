@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Система МДС | Amazing SKY</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body, html { width: 100%; height: 100%; background: #0b131e; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
+
+  .topbar {
+    height: 52px;
+    background: #101b2b;
+    border-bottom: 1px solid #1e314d;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .logo { font-weight: 700; color: #38bdf8; margin-right: 16px; letter-spacing: 0.5px; }
+  .divider { width: 1px; height: 24px; background: #263c5e; margin: 0 6px; }
+
+  .tab-btn {
+    background: #17253b;
+    color: #cbd5e1;
+    border: 1px solid #263c5e;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+  .tab-btn:hover { background: #1e3250; color: #fff; }
+  .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+
+  .content { flex: 1; width: 100%; height: calc(100% - 52px); position: relative; }
+  iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  .lock-screen {
+    position: absolute; inset: 0; background: #0b131e;
+    display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 10;
+  }
+  .lock-box {
+    background: #132033; border: 1px solid #253b5c; padding: 30px; border-radius: 12px;
+    text-align: center; width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  .lock-box h3 { margin-bottom: 8px; color: #38bdf8; font-size: 18px; }
+  .lock-box p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.4; }
+  .lock-box input {
+    width: 100%; padding: 11px; border-radius: 6px; border: 1px solid #334155;
+    background: #0b131e; color: #fff; font-size: 16px; text-align: center; margin-bottom: 12px; outline: none;
+  }
+  .lock-box button {
+    width: 100%; padding: 11px; background: #0284c7; color: #fff; border: none;
+    border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;
+  }
+  .error-msg { color: #f87171; font-size: 13px; margin-top: 10px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">МДС | AMAZING SKY</div>
+  <button class="tab-btn active" id="b1" onclick="go('manyal_s.html', false, 'b1')">📘 Мануал стажёра</button>
+  <button class="tab-btn" id="b2" onclick="go('mds_s.html', false, 'b2')">📝 Отчёт стажёра</button>
+  <div class="divider"></div>
+  <button class="tab-btn" id="b3" onclick="go('manual.html', true, 'b3')">🔒 Полный мануал МДС</button>
+  <button class="tab-btn" id="b4" onclick="go('mds.html', true, 'b4')">🔒 Отчёт МДС (Основа)</button>
+</div>
+
+<div class="content">
+  <iframe id="frame" src="manyal_s.html"></iframe>
+
+  <div class="lock-screen" id="lock">
+    <div class="lock-box">
+      <h3>Доступ для основного состава</h3>
+      <p>Введите пароль основного состава МДС</p>
+      <input type="password" id="pwd" placeholder="Пароль..." onkeydown="if(event.key==='Enter') unlock()">
+      <button onclick="unlock()">Войти</button>
+      <div class="error-msg" id="err">Неверный пароль!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var ok = false;
+  var nextFile = '';
+
+  function go(file, locked, btnId) {
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    document.getElementById(btnId).classList.add('active');
+
+    if (!locked || ok) {
+      document.getElementById('lock').style.display = 'none';
+      document.getElementById('frame').src = file;
+    } else {
+      nextFile = file;
+      document.getElementById('pwd').value = '';
+      document.getElementById('err').style.display = 'none';
+      document.getElementById('lock').style.display = 'flex';
+      document.getElementById('pwd').focus();
+    }
+  }
+
+  function unlock() {
+    if (document.getElementById('pwd').value === '7777') {
+      ok = true;
+      document.getElementById('b3').innerText = '🔓 Полный мануал МДС';
+      document.getElementById('b4').innerText = '🔓 Отчёт МДС (Основа)';
+      document.getElementById('lock').style.display = 'none';
+      document.getElementById('frame').src = nextFile;
+    } else {
+      document.getElementById('err').style.display = 'block';
+    }
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДПС • Еженедельный рапорт МДС</title>
+<style>
+  :root {
+    --bg: #080b11; --surface: #0f141f; --card: #161d2c; --border: #263147;
+    --primary: #3b82f6; --accent: #0ea5e9; --glow: rgba(59, 130, 246, 0.18);
+    --green: #10b981; --amber: #f59e0b; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body {
+    background-color: var(--bg); background-image: radial-gradient(#1b2333 1px, transparent 1px); background-size: 22px 22px;
+    color: var(--text); margin: 0; padding: 24px 16px; min-height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .hud {
+    width: 100%; max-width: 720px; background: var(--surface); border: 1px solid var(--border);
+    border-top: 3px solid var(--accent); border-radius: 16px; padding: 26px; box-shadow: 0 25px 65px rgba(0,0,0,0.8);
+  }
+  .hud-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .hud-tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); background: var(--glow); padding: 4px 9px; border-radius: 5px; margin-bottom: 6px; }
+  .hud-title { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: 0.3px; }
+  .hud-server { font-size: 11.5px; color: var(--muted); font-weight: 600; text-align: right; }
+  .hud-server b { color: var(--accent); display: block; font-size: 13px; margin-top: 2px; }
+  .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 18px; }
+  @media (max-width: 560px) { .inputs-grid { grid-template-columns: 1fr; } }
+  .inp-group label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .inp-group input, .inp-group select { width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: #fff; font-size: 13.5px; outline: none; transition: 0.2s; }
+  .inp-group input:focus, .inp-group select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+  .sec-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sec-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .btn-add { background: var(--glow); color: var(--accent); border: 1px solid rgba(14, 165, 233, 0.4); padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .btn-add:hover { background: var(--accent); color: #fff; }
+  .work-item { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 10px; padding: 13px; margin-bottom: 10px; }
+  .work-top { display: grid; grid-template-columns: 1.6fr 0.6fr 0.6fr auto; gap: 8px; align-items: center; margin-bottom: 9px; }
+  @media (max-width: 560px) { .work-top { grid-template-columns: 1fr 1fr; } }
+  .work-item select, .work-item input { width: 100%; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; color: #fff; font-size: 13px; outline: none; }
+  .work-item select:focus, .work-item input:focus { border-color: var(--accent); }
+  .pts-pill { background: var(--bg); border: 1px solid var(--border); padding: 9px 8px; border-radius: 7px; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--accent); }
+  .btn-del { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); padding: 8px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-del:hover { background: var(--red); color: #fff; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  @media (max-width: 500px) { .stats-grid { grid-template-columns: 1fr; } }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat-val { font-size: 18px; font-weight: 800; color: #fff; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+  .stat-badge { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 700; }
+  .b-ok { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+  .b-warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+  .b-info { background: var(--glow); color: var(--accent); }
+  .tip-box { background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.28); border-radius: 10px; padding: 11px 14px; margin-bottom: 14px; font-size: 12.5px; color: #e2e8f0; line-height: 1.45; display: flex; align-items: flex-start; gap: 10px; }
+  .tip-icon { font-size: 16px; line-height: 1.2; }
+  .actions-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  @media (max-width: 480px) { .actions-row { grid-template-columns: 1fr; } }
+  .btn-main { width: 100%; padding: 14px; background: linear-gradient(90deg, var(--primary), var(--accent)); color: #fff; border: none; border-radius: 9px; font-size: 14.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: 0.2s; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35); }
+  .btn-main:hover { filter: brightness(1.08); }
+  .btn-main:disabled { background: #334155; box-shadow: none; color: #94a3b8; cursor: not-allowed; }
+  .btn-copy { padding: 14px 16px; background: var(--card); color: var(--accent); border: 1px solid var(--border); border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .btn-copy:hover { border-color: var(--accent); background: var(--glow); }
+  .msg-box { margin-top: 14px; padding: 11px; border-radius: 8px; font-size: 13px; text-align: center; display: none; font-weight: 600; }
+  .msg-box.ok { display: block; background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid var(--green); }
+  .msg-box.err { display: block; background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid var(--red); }
+  .credits { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); text-align: center; font-size: 11.5px; color: var(--muted); }
+  .credits span { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="hud-header">
+    <div>
+      <span class="hud-tag">МОБИЛЬНО-ДОРОЖНАЯ СЛУЖБА</span>
+      <h1 class="hud-title">Еженедельный рапорт</h1>
+    </div>
+    <div class="hud-server">СЕРВЕР<b>AMAZING SKY</b></div>
+  </div>
+  <div class="inputs-grid">
+    <div class="inp-group"><label>Nick_Name сотрудника</label><input type="text" id="nick" placeholder="Danila_Borodach"></div>
+    <div class="inp-group"><label>Дата принятия в отдел</label><input type="text" id="joinDate" placeholder="13.12.2026"></div>
+    <div class="inp-group">
+      <label>Специальное звание</label>
+      <select id="rank">
+        <option value="Прапорщик">Прапорщик</option>
+        <option value="Старший прапорщик">Старший прапорщик</option>
+        <option value="Младший лейтенант">Младший лейтенант</option>
+        <option value="Лейтенант">Лейтенант</option>
+        <option value="Капитан">Капитан</option>
+        <option value="Майор">Майор</option>
+        <option value="Подполковник">Подполковник</option>
+      </select>
+    </div>
+    <div class="inp-group">
+      <label>Должность в МДС</label>
+      <select id="role">
+        <option value="Инспектор МДС">Инспектор МДС</option>
+        <option value="Старший инспектор МДС">Старший инспектор МДС</option>
+        <option value="Инструктор МДС">Инструктор МДС</option>
+        <option value="Зам. начальника МДС">Зам. начальника МДС</option>
+      </select>
+    </div>
+  </div>
+  <div class="sec-bar">
+    <span class="sec-lbl">Выполненная работа за неделю</span>
+    <button type="button" class="btn-add" id="btnAdd">+ Добавить пункт</button>
+  </div>
+  <div id="workList"></div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="totPts">0 / 35</div>
+      <div class="stat-lbl">Набрано баллов</div>
+      <span class="stat-badge b-warn" id="badgePts">Норма: 35 баллов</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="totEvac">0 / 20</div>
+      <div class="stat-lbl">Эвакуация ТС</div>
+      <span class="stat-badge b-warn" id="badgeEvac">Мин. 20 машин</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="totBonus">0 ₽</div>
+      <div class="stat-lbl">Расчет премии</div>
+      <span class="stat-badge b-info" id="badgeBonus">От 35 баллов</span>
+    </div>
+  </div>
+  <div class="tip-box">
+    <span class="tip-icon">💡</span>
+    <div id="tipText"><b>Совет КПК:</b> Для закрытия недельной нормы наберите минимум <b>35 баллов</b> и эвакуируйте <b>20 авто</b>. Не забывайте делать скриншот нарушения до погрузки на эвакуатор!</div>
+  </div>
+  <div class="actions-row">
+    <button type="button" class="btn-main" id="btnSend">Отправить отчет руководству</button>
+    <button type="button" class="btn-copy" id="btnCopy" title="Скопировать текст рапорта">📋 Копия</button>
+  </div>
+  <div class="msg-box" id="alert"></div>
+  <div class="credits">Создатель: <span>Начальник МДС Danila_Borodach</span> • 13.12.2026</div>
+</div>
+<script>
+(function() {
+  var TOKEN = 'vk1.a.x3dnwDsPXuw9af0U4Mxl0qLUFVCqREzSgs0LLhPHZW1nlghZm4y9uv9kGjQ6pWEMQ3aBd3TWawOuCbwqo5rYULO98_gbai0Gvpz4pHjJPCUWwQEpL10nQNIFUiPzuzSe508VxwkGRnW_zdYzDxKBZMD1wzTAqw7R_ab9BqT5f4igoxyyhemx93hZHXOqYvDHewPjdgUA3Qjmye0FeT9iMw';
+  var IDS = '742660265,839720204';
+
+  var TASKS = new Array(
+    { id: 'evac', name: 'Эвакуация ТС на штрафстоянку (1 авто)', pts: 1 },
+    { id: 'moto', name: 'Мотопатруль / патруль области (30 мин)', pts: 3 },
+    { id: 'fine', name: 'Выписанный штраф по КоАП РФ (1 штраф)', pts: 1 },
+    { id: 'dtp',  name: 'Оформление ДТП / задержание при погоне', pts: 2 },
+    { id: 'spec', name: 'Участие в СО / рейде / сопровождении', pts: 4 },
+    { id: 'exam', name: 'Принятие экзамена / лекция стажерам', pts: 3 }
+  );
+
+  var rowId = 0;
+
+  function addRow() {
+    rowId++;
+    var id = rowId;
+    var div = document.createElement('div');
+    div.className = 'work-item';
+    div.id = 'row_' + id;
+
+    var opts = '';
+    for (var i = 0; i < TASKS.length; i++) {
+      var t = TASKS.at(i);
+      opts += '<option value="' + i + '">' + t.name + ' (' + t.pts + ' б.)</option>';
+    }
+
+    div.innerHTML =
+      '<div class="work-top">' +
+        '<select id="sel_' + id + '">' + opts + '</select>' +
+        '<input type="number" id="cnt_' + id + '" value="1" min="1" max="200">' +
+        '<div class="pts-pill" id="pts_' + id + '">1 б.</div>' +
+        '<button type="button" class="btn-del" id="del_' + id + '">✕</button>' +
+      '</div>' +
+      '<input type="text" id="url_' + id + '" placeholder="Ссылка на доказательства (Imgur / Yapx / Postimages)">';
+
+    document.getElementById('workList').appendChild(div);
+
+    document.getElementById('sel_' + id).onchange = recalc;
+    document.getElementById('cnt_' + id).oninput = recalc;
+    document.getElementById('del_' + id).onclick = function() {
+      div.remove();
+      recalc();
+    };
+    recalc();
+  }
+
+  function recalc() {
+    var items = document.querySelectorAll('.work-item');
+    var totalPts = 0;
+    var totalEvac = 0;
+
+    for (var i = 0; i < items.length; i++) {
+      var id = items.item(i).id.replace('row_', '');
+      var tIdx = parseInt(document.getElementById('sel_' + id).value, 10);
+      var cnt = parseInt(document.getElementById('cnt_' + id).value, 10) || 0;
+      if (cnt < 0) cnt = 0;
+      var task = TASKS.at(tIdx);
+      var sub = task.pts * cnt;
+      document.getElementById('pts_' + id).innerText = sub + ' б.';
+      totalPts += sub;
+      if (task.id === 'evac') totalEvac += cnt;
+    }
+
+    document.getElementById('totPts').innerText = totalPts + ' / 35';
+    var bPts = document.getElementById('badgePts');
+    if (totalPts >= 35) {
+      bPts.className = 'stat-badge b-ok'; bPts.innerText = 'Норма выполнена ✓';
+    } else {
+      bPts.className = 'stat-badge b-warn'; bPts.innerText = 'Нужно еще ' + (35 - totalPts) + ' б.';
+    }
+
+    document.getElementById('totEvac').innerText = totalEvac + ' / 20';
+    var bEv = document.getElementById('badgeEvac');
+    if (totalEvac >= 20) {
+      bEv.className = 'stat-badge b-ok'; bEv.innerText = 'Минимум выполнен ✓';
+    } else {
+      bEv.className = 'stat-badge b-warn'; bEv.innerText = 'Нужно еще ' + (20 - totalEvac) + ' авто';
+    }
+
+    var tBon = document.getElementById('totBonus');
+    var bBon = document.getElementById('badgeBonus');
+    var tip = document.getElementById('tipText');
+
+    if (totalPts >= 50 && totalEvac >= 20) {
+      var prem = 250000 + (totalPts - 35) * 10000;
+      tBon.innerText = prem.toLocaleString('ru-RU') + ' ₽';
+      bBon.className = 'stat-badge b-ok'; bBon.innerText = 'Норма + Переактив ✓';
+      tip.innerHTML = '<b>Отличный результат!</b> Вы закрыли норму и вышли на переактив (+' + (totalPts - 35) + ' б.). Руководство рассмотрит повышенную премию.';
+    } else if (totalPts >= 35 && totalEvac >= 20) {
+      tBon.innerText = '250 000 ₽';
+      bBon.className = 'stat-badge b-ok'; bBon.innerText = 'Базовая премия ✓';
+      tip.innerHTML = '<b>Совет КПК:</b> Недельная норма полностью выполнена! Если наберете еще <b>' + (50 - totalPts) + ' б.</b>, откроется бонус за переактив.';
+    } else {
+      tBon.innerText = '0 ₽';
+      bBon.className = 'stat-badge b-info'; bBon.innerText = 'От 35 б. и 20 авто';
+      tip.innerHTML = '<b>Подсказка КПК:</b> До закрытия нормы осталось <b>' + Math.max(0, 35 - totalPts) + ' б.</b> и <b>' + Math.max(0, 20 - totalEvac) + ' эвакуаций</b>. Проверьте, чтобы на скринах был виден /time!';
+    }
+  }
+
+  function buildReport() {
+    var nick = document.getElementById('nick').value.trim();
+    var rank = document.getElementById('rank').value;
+    var role = document.getElementById('role').value;
+    var jDate = document.getElementById('joinDate').value.trim() || 'Не указана';
+    var al = document.getElementById('alert');
+
+    if (!nick) { al.className = 'msg-box err'; al.innerText = '❌ Введите ваш игровой Nick_Name!'; return null; }
+
+    var items = document.querySelectorAll('.work-item');
+    if (!items.length) { al.className = 'msg-box err'; al.innerText = '❌ Добавьте хотя бы один пункт работы!'; return null; }
+
+    var lines = '';
+    var totalPts = 0;
+    var totalEvac = 0;
+
+    for (var i = 0; i < items.length; i++) {
+      var id = items.item(i).id.replace('row_', '');
+      var tIdx = parseInt(document.getElementById('sel_' + id).value, 10);
+      var cnt = parseInt(document.getElementById('cnt_' + id).value, 10) || 0;
+      var url = document.getElementById('url_' + id).value.trim();
+
+      if (cnt < 1) { al.className = 'msg-box err'; al.innerText = '❌ Укажите корректное количество в пункте №' + (i + 1); return null; }
+      if (!url) { al.className = 'msg-box err'; al.innerText = '❌ Вставьте ссылку на скриншоты в пункте №' + (i + 1); return null; }
+
+      var task = TASKS.at(tIdx);
+      var sub = task.pts * cnt;
+      totalPts += sub;
+      if (task.id === 'evac') totalEvac += cnt;
+
+      lines += (i + 1) + '. ' + task.name + ' — ' + cnt + ' шт. (' + sub + ' б.)\n📎 ' + url + '\n\n';
+    }
+
+    var normStatus = (totalPts >= 35 && totalEvac >= 20) ? '✅ ВЫПОЛНЕНА' : '⚠️ НЕ ПОЛНОСТЬЮ';
+    return '📊 ЕЖЕНЕДЕЛЬНЫЙ ОТЧЕТ МДС\n' +
+           '━━━━━━━━━━━━━━━━━━━━\n' +
+           '👤 Сотрудник: ' + nick + '\n' +
+           '🎖 Звание: ' + rank + '\n' +
+           '🛡 Должность: ' + role + '\n' +
+           '📅 В отделе с: ' + jDate + '\n' +
+           '🏆 Итог: ' + totalPts + ' б. | Эвакуация: ' + totalEvac + ' авто\n' +
+           '📌 Норма (35 б. / 20 авто): ' + normStatus + '\n\n' +
+           lines.trim() + '\n' +
+           '━━━━━━━━━━━━━━━━━━━━\n' +
+           '#ОтчетМДС #ГАИ_SKY';
+  }
+
+  document.getElementById('btnAdd').onclick = addRow;
+  addRow();
+
+  document.getElementById('btnCopy').onclick = function() {
+    var msg = buildReport();
+    if (!msg) return;
+    var al = document.getElementById('alert');
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(msg).then(function() {
+        al.className = 'msg-box ok'; al.innerText = '📋 Текст готового рапорта скопирован в буфер обмена!';
+      });
+    }
+  };
+
+  document.getElementById('btnSend').onclick = function() {
+    var msg = buildReport();
+    if (!msg) return;
+
+    var al = document.getElementById('alert');
+    var btn = document.getElementById('btnSend');
+    btn.disabled = true; btn.innerText = 'Отправка в ВК...'; al.className = 'msg-box';
+
+    var list = IDS.split(',');
+    var done = 0;
+    var errs = new Array();
+
+    function sendOne(uid) {
+      var cb = 'vk_' + uid + '_' + Math.floor(Math.random() * 1000000);
+      window.top[cb] = function(res) {
+        delete window.top[cb];
+        if (sc.parentNode) sc.parentNode.removeChild(sc);
+        done++;
+        if (!res.response) errs.push(uid + ': ' + (res.error ? res.error.error_msg : 'ошибка'));
+        if (done === list.length) {
+          btn.disabled = false; btn.innerText = 'Отправить отчет руководству';
+          if (errs.length === 0) {
+            al.className = 'msg-box ok'; al.innerText = '✅ Еженедельный отчет успешно отправлен руководству и замам!';
+          } else {
+            al.className = 'msg-box err'; al.innerText = '⚠️ Ошибка доставки: ' + errs.join('; ');
+          }
+        }
+      };
+      var host = 'api.' + 'vk.' + 'com';
+      var url = 'https://' + host + '/method/messages.send?peer_id=' + encodeURIComponent(uid) +
+        '&random_id=' + Math.floor(Math.random() * 2000000000) +
+        '&message=' + encodeURIComponent(msg) +
+        '&access_token=' + encodeURIComponent(TOKEN) +
+        '&v=5.199&callback=' + cb;
+      var sc = document.createElement('script');
+      sc.src = url;
+      sc.onerror = function() {
+        done++; errs.push(uid + ': сбой сети');
+        if (done === list.length) { btn.disabled = false; btn.innerText = 'Отправить отчет руководству'; al.className = 'msg-box err'; al.innerText = '❌ Сбой сети'; }
+      };
+      document.body.appendChild(sc);
+    }
+
+    for (var k = 0; k < list.length; k++) {
+      sendOne(list.at(k).trim());
+    }
+  };
+})();
+</script>
+</body>
+</html>

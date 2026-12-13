@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Официальный мануал МДС | Amazing SKY</title>
+<style>
+  :root {
+    --bg: #080b11; --surface: #0f141f; --card: #161d2c; --border: #263147;
+    --primary: #3b82f6; --accent: #0ea5e9; --glow: rgba(14, 165, 233, 0.16);
+    --green: #10b981; --amber: #f59e0b; --red: #ef4444; --text: #f8fafc; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background-color: var(--bg); background-image: radial-gradient(#1b2333 1px, transparent 1px); background-size: 22px 22px; color: var(--text); margin: 0; padding: 0 0 50px 0; min-height: 100vh; }
+  .navbar { position: sticky; top: 0; z-index: 100; background: rgba(15, 20, 31, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .nav-brand { font-size: 13.5px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .nav-brand span { color: var(--accent); }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .nav-tab.active { background: var(--glow); border-color: rgba(14, 165, 233, 0.45); color: var(--accent); }
+  .hero { background: linear-gradient(180deg, #111827 0%, var(--bg) 100%); border-bottom: 1px solid var(--border); padding: 38px 20px; text-align: center; margin-bottom: 26px; }
+  .hero-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); background: var(--glow); padding: 5px 12px; border-radius: 20px; margin-bottom: 10px; }
+  .hero h1 { font-size: 28px; font-weight: 900; margin: 0 0 8px; letter-spacing: 0.4px; }
+  .hero p { font-size: 13.5px; color: var(--muted); margin: 0; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 16px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); margin-bottom: 20px; }
+  .sec-title { font-size: 13.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin: 24px 0 14px; display: flex; align-items: center; gap: 10px; }
+  .sec-title:first-child { margin-top: 0; }
+  .sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .roster-list { display: flex; flex-direction: column; gap: 8px; }
+  .roster-item { background: var(--card); border: 1px solid var(--border); padding: 12px 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .roster-item.chief { border-left: 4px solid var(--accent); background: linear-gradient(90deg, rgba(14,165,233,0.14), var(--card)); }
+  .roster-role { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .roster-name { font-size: 14px; font-weight: 800; color: #fff; }
+  .vacant { color: var(--amber); font-style: italic; font-weight: 700; font-size: 13.5px; }
+  .norm-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 620px) { .norm-cards { grid-template-columns: 1fr; } }
+  .n-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; }
+  .n-num { font-size: 21px; font-weight: 800; color: #fff; }
+  .n-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .n-sub { font-size: 11px; color: var(--accent); margin-top: 5px; font-weight: 700; }
+  .pts-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  .pts-table th, .pts-table td { padding: 11px 14px; text-align: left; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .pts-table th { background: rgba(14,165,233,0.08); color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .pts-badge { background: var(--glow); color: var(--accent); padding: 3px 9px; border-radius: 6px; font-weight: 800; font-size: 12px; white-space: nowrap; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 620px) { .grid-2 { grid-template-columns: 1fr; } }
+  .box-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
+  .box-card.ok { border-top: 3px solid var(--green); }
+  .box-card.no { border-top: 3px solid var(--red); }
+  .box-head { font-size: 13.5px; font-weight: 800; margin-bottom: 8px; }
+  .box-card.ok .box-head { color: var(--green); }
+  .box-card.no .box-head { color: var(--red); }
+  .list { margin: 0; padding-left: 18px; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+  .list li { margin-bottom: 6px; }
+  .radio-card { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 10px; padding: 13px 15px; margin-bottom: 10px; font-size: 13px; }
+  .radio-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap; }
+  .radio-lbl { font-size: 11.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
+  .copy-mini { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .copy-mini:hover { border-color: var(--accent); color: #fff; }
+  .radio-txt { font-family: Consolas, monospace; color: #e2e8f0; line-height: 1.45; white-space: pre-wrap; }
+  .footer { max-width: 880px; margin: 24px auto 0; padding: 14px 16px 0; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+  .footer b { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">🚔 МДС ГАИ • <span>AMAZING SKY</span></div>
+  <div class="nav-links">
+    <button class="nav-tab active" id="btn_home">1. Главная и Состав</button>
+    <button class="nav-tab" id="btn_rules">2. Устав и Правила</button>
+    <button class="nav-tab" id="btn_main">3. Основной состав</button>
+    <button class="nav-tab" id="btn_intern">4. Стажировка</button>
+    <button class="nav-tab" id="btn_binds">5. Доклады и Бинды</button>
+    <button class="nav-tab" id="btn_promo">6. Критерии повышения</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <span class="hero-tag">МОБИЛЬНО-ДОРОЖНАЯ СЛУЖБА ГАИ</span>
+  <h1>Мануал отдела МДС | SKY</h1>
+  <p>Полный ведомственный справочник, регламент службы и система повышения • Создатель: Начальник МДС Danila_Borodach</p>
+</div>
+<div class="wrap">
+  <!-- ВКЛАДКА 1: ГЛАВНАЯ И РУКОВОДСТВО -->
+  <div class="page active" id="page_home">
+    <div class="panel">
+      <div class="sec-title">О подразделении МДС</div>
+      <p style="font-size:13.5px; color:#cbd5e1; line-height:1.6; margin-top:0;">
+        <b>Мобильно-дорожная служба (МДС)</b> — оперативное подразделение Государственной автомобильной инспекции на сервере <b>Amazing SKY</b>. Главные задачи отдела: контроль безопасности дорожного движения, мобильное мотопатрулирование (Мотобат), оформление ДТП, пресечение грубых нарушений ПДД и принудительная эвакуация транспорта на штрафстоянку.
+      </p>
+
+      <div class="sec-title">Руководство и старший состав МДС ГАИ</div>
+      <div class="roster-list">
+        <div class="roster-item chief"><span class="roster-role">Начальник МДС</span><span class="roster-name">Данила Бородач (Danila_Borodach)</span></div>
+        <div class="roster-item"><span class="roster-role">Первый заместитель начальника МДС</span><span class="roster-name">Митя Династи (Mitya_Dinasty)</span></div>
+        <div class="roster-item"><span class="roster-role">Второй заместитель начальника МДС</span><span class="roster-name">Сергей Маслов (Sergei_Maslov)</span></div>
+        <div class="roster-item"><span class="roster-role">Старший инспектор МДС</span><span class="vacant">Вакантно</span></div>
+        <div class="roster-item"><span class="roster-role">Старший инспектор МДС</span><span class="vacant">Вакантно</span></div>
+        <div class="roster-item"><span class="roster-role">Старший инспектор МДС</span><span class="vacant">Вакантно</span></div>
+        <div class="roster-item"><span class="roster-role">Старший инспектор МДС</span><span class="vacant">Вакантно</span></div>
+        <div class="roster-item"><span class="roster-role">Старший инспектор МДС</span><span class="vacant">Вакантно</span></div>
+      </div>
+
+      <div class="sec-title">Служебные факты и советы</div>
+      <div class="grid-2">
+        <div class="box-card">
+          <div class="box-head" style="color:var(--amber);">⏱ Правило 10 минут</div>
+          <div style="font-size:13px; color:#cbd5e1; line-height:1.5;">При патрулировании допускается погрешность доклада в <b>±1–2 минуты</b>, но пропуск доклада более чем на 5 минут аннулирует отрезок патруля при проверке.</div>
+        </div>
+        <div class="box-card">
+          <div class="box-head" style="color:var(--accent);">📸 Защита от жалоб</div>
+          <div style="font-size:13px; color:#cbd5e1; line-height:1.5;">Скриншот нарушения парковки с <code>/time</code> делается <b>строго до подцепления крюка</b>. Фото уже прицепленной машины не доказывает нарушение.</div>
+        </div>
+        <div class="box-card">
+          <div class="box-head" style="color:var(--green);">🏍 Тактика Мотобата</div>
+          <div style="font-size:13px; color:#cbd5e1; line-height:1.5;">Мотоцикл МДС идеально проходит плотный городской трафик и пробки. При погоне держите дистанцию, чтобы не попасть под таран нарушителя.</div>
+        </div>
+        <div class="box-card">
+          <div class="box-head" style="color:var(--primary);">🏆 Карьерный рост</div>
+          <div style="font-size:13px; color:#cbd5e1; line-height:1.5;">Стабильное закрытие нормы (35+ баллов), отсутствие выговоров и помощь стажерам — главный критерий для повышения до <b>Старшего инспектора МДС</b>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- ВКЛАДКА 2: УСТАВ И ПРАВИЛА МДС -->
+  <div class="page" id="page_rules">
+    <div class="panel">
+      <div class="sec-title">Внутренний устав и дисциплинарный регламент МДС</div>
+      <p style="font-size:13px; color:var(--muted); margin-top:0; margin-bottom:16px;">
+        Незнание правил не освобождает от ответственности. Максимальное количество предупреждений внутри отдела — <b>3/3</b>.
+      </p>
+
+      <div class="radio-card">
+        <div class="radio-head">
+          <span class="radio-lbl">Пункт 1. Неадекватное поведение</span>
+          <span class="pts-badge" style="color:var(--amber);">Предупреждение / ЧС 7–21 дн.</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>1. Неадекватное поведение</b> — в зависимости от тяжести нарушения: предупреждение или исключение из отдела с занесением в ЧС на 7–21 дней.<br>
+          <span style="color:var(--muted); font-size:12.5px; display:block; margin-top:6px;">
+            <b>1.1.</b> Неадекватное поведение включает в себя не только поведение, не соответствующее ситуации или нормальному общению, но и такие проявления, как грубость, агрессия, троллинг, навязчивость, провокации, спам, травля, использование упоминания <code>all</code> будучи инспектором, а также давление на собеседника («почему не отвечаешь» и т. д.).
+          </span>
+        </div>
+      </div>
+
+      <div class="radio-card">
+        <div class="radio-head">
+          <span class="radio-lbl">Пункт 2. OffTop и нарушение порядка в чатах</span>
+          <span class="pts-badge" style="color:var(--amber);">Предупреждение / Исключение</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>2. OffTop в чатах</b>, то есть использование сообщений, которые не относятся к теме обсуждения, а равно отправка сообщений в новостной/информационной группе не по форме или же не в разрешенном для вашей должности порядке (в зависимости от тяжести нарушения или в случае повторного нарушения — предупреждение / исключение из отдела).
+        </div>
+      </div>
+
+      <div class="radio-card">
+        <div class="radio-head">
+          <span class="radio-lbl">Пункт 3. Попрошайничество проверки</span>
+          <span class="pts-badge" style="color:var(--amber);">Предупреждение / Исключение</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>3. Неоднократное попрошайничество в проверке рапорта</b> — предупреждение или исключение из отдела (в случае неоднократного повторения нарушения).
+        </div>
+      </div>
+
+      <div class="radio-card" style="border-left-color: var(--amber);">
+        <div class="radio-head">
+          <span class="radio-lbl" style="color:var(--amber);">Пункт 4. Нарушение Актов управления и АР ГАИ</span>
+          <span class="pts-badge" style="color:var(--amber);">Предупреждение / ЧС 7–30 дн.</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>4. Любое нарушение Актов управления / Законодательства</b> — в зависимости от тяжести нарушения: предупреждение или исключение из отдела с занесением в ЧС на 7–30 дней.<br>
+          <span style="color:var(--muted); font-size:12.5px; display:block; margin-top:6px;">
+            <b>4.1.</b> За нарушение пункта <b>10.2 АР ГАИ</b> выдается наказание в виде предупреждения, при повторном или многократном нарушении — исключение из отдела с занесением в ЧС на 7–30 дней.
+          </span>
+        </div>
+      </div>
+
+      <div class="radio-card">
+        <div class="radio-head">
+          <span class="radio-lbl">Пункт 5. Неустойка при уходе по СЖ</span>
+          <span class="pts-badge" style="color:var(--amber);">ЧС 7–14 дней</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>5. Уход по собственному желанию (СЖ)</b> из отдела, не отстояв 7 дней — занесение в ЧС на 7–14 дней.
+        </div>
+      </div>
+
+      <div class="radio-card" style="border-left-color: var(--red);">
+        <div class="radio-head">
+          <span class="radio-lbl" style="color:var(--red);">Пункт 6. Слив внутренней информации</span>
+          <span class="pts-badge" style="color:var(--red);">Бессрочный ЧС</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>6. Слив</b>, то есть любое раскрытие или использование внутренней информации фракции вне установленного порядка, или же его проявления другими способами — <b>бессрочный ЧС</b>.
+        </div>
+      </div>
+
+      <div class="radio-card">
+        <div class="radio-head">
+          <span class="radio-lbl">Пункт 7. Неисполнение приказов</span>
+          <span class="pts-badge" style="color:var(--amber);">Предупреждение / Исключение</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>7. Неисполнение / Отказ в исполнении</b> устного или письменного приказа руководства МДС/ГАИ — в зависимости от тяжести нарушения: предупреждение или исключение из отдела.
+        </div>
+      </div>
+
+      <div class="radio-card">
+        <div class="radio-head">
+          <span class="radio-lbl">Пункт 8. Длительный неактив и оформление</span>
+          <span class="pts-badge" style="color:var(--amber);">Исключение из отдела</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>8. Длительный неактив без предупреждения</b> — исключение из отдела.<br>
+          <span style="color:var(--muted); font-size:12.5px; display:block; margin-top:6px;">
+            <b>8.1.</b> Под длительным неактивом подразумевается <b>2+ дня</b>, когда вы не входите в игру.<br>
+            <b>8.2.</b> В данный пункт также включается длительное незаполнение формы о вступлении в отдел.
+          </span>
+        </div>
+      </div>
+
+      <div class="radio-card" style="border-left-color: var(--red);">
+        <div class="radio-head">
+          <span class="radio-lbl" style="color:var(--red);">Пункт 9. Обман руководства</span>
+          <span class="pts-badge" style="color:var(--red);">Предупреждение / ЧС 30 дн.</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>9. Обман, ввод в заблуждение</b> руководства МДС или руководства ГАИ — в зависимости от тяжести нарушения: предупреждение или увольнение с занесением в ЧС на 30 дней.
+        </div>
+      </div>
+
+      <div class="radio-card" style="border-left-color: var(--amber);">
+        <div class="radio-head">
+          <span class="radio-lbl" style="color:var(--amber);">Пункт 10. Лимит предупреждений (3/3)</span>
+          <span class="pts-badge" style="color:var(--amber);">Исключение + ЧС 15 дн.</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>10. Получение максимального количества предупреждений (3/3)</b> — исключение из отдела с занесением в ЧС на 15 дней.
+        </div>
+      </div>
+
+      <div class="radio-card">
+        <div class="radio-head">
+          <span class="radio-lbl">Пункт 11. Служебные чаты подразделения</span>
+          <span class="pts-badge" style="color:var(--amber);">Предупреждение / ЧС 7–14 дн.</span>
+        </div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          <b>11.</b> Все сотрудники МДС ГАИ по Нижегородской области обязаны состоять во всех установленных служебных чатах подразделения (в случае повторного нарушения — предупреждение / исключение из отдела).<br>
+          <span style="color:var(--muted); font-size:12.5px; display:block; margin-top:6px;">
+            <b>11.1.</b> Самовольный выход из служебных чатов наказывается исключением из отдела с занесением в ЧС на 7–14 дней.
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: ОСНОВНОЙ СОСТАВ -->
+  <div class="page" id="page_main">
+    <div class="panel">
+      <div class="sec-title">Еженедельная норма и премирование</div>
+      <div class="norm-cards">
+        <div class="n-card"><div class="n-num">35 баллов</div><div class="n-lbl">Общая недельная норма</div><div class="n-sub">Обязательный минимум</div></div>
+        <div class="n-card"><div class="n-num">20 машин</div><div class="n-lbl">Эвакуация на штрафстоянку</div><div class="n-sub">Входят в общий зачет</div></div>
+        <div class="n-card"><div class="n-num">50+ баллов</div><div class="n-lbl">Порог переактива</div><div class="n-sub">Повышенная премия</div></div>
+      </div>
+
+      <div class="sec-title">Таблица начисления баллов за работу</div>
+      <table class="pts-table">
+        <thead><tr><th>Вид деятельности</th><th>Требования к доказательствам (/time)</th><th>Баллы</th></tr></thead>
+        <tbody>
+          <tr><td>Эвакуация ТС на штрафстоянку</td><td>2 скриншота на 1 авто: нарушение до погрузки + сдача</td><td><span class="pts-badge">1 балл</span></td></tr>
+          <tr><td>Мотопатруль / патруль области</td><td>30 минут патруля, доклады в /r каждые 10 мин</td><td><span class="pts-badge">3 балла</span></td></tr>
+          <tr><td>Выписанный штраф по КоАП РФ</td><td>Скриншот факта выписывания штрафа нарушителю</td><td><span class="pts-badge">1 балл</span></td></tr>
+          <tr><td>Оформление ДТП / задержание</td><td>Фиксация оформления аварии или передачи в КПЗ</td><td><span class="pts-badge">2 балла</span></td></tr>
+          <tr><td>Участие в СО / рейде / колонне</td><td>Скриншоты начала, середины и окончания мероприятия</td><td><span class="pts-badge">4 балла</span></td></tr>
+          <tr><td>Работа со стажерами МДС</td><td>Проведение полной вводной лекции или прием экзамена</td><td><span class="pts-badge">3 балла</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="sec-title" style="margin-top:22px;">Правила оформления еженедельного отчета</div>
+      <ul class="list">
+        <li>Еженедельный рапорт сдается в воскресенье до <b>21:00 по МСК</b> через специальный КПК-терминал МДС.</li>
+        <li>Все ссылки на скриншоты (Imgur, Yapx, Postimages) должны быть рабочими и рассортированы по пунктам.</li>
+        <li>При выполнении нормы (35 б. и 20 авто) выплачивается базовая премия 250 000 ₽, а при наборе от 50 баллов — +10 000 ₽ за каждый балл свыше нормы.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: СТАЖИРОВКА И ЛЕКЦИЯ -->
+  <div class="page" id="page_intern">
+    <div class="panel">
+      <div class="sec-title">Программа стажировки (3 обязательных этапа)</div>
+      <p style="font-size:13px; color:var(--muted); margin-top:0; margin-bottom:14px;">
+        Стажер может сдавать этапы по одному или закрыть сразу весь курс и передать единый рапорт через КПК стажера.
+      </p>
+
+      <div class="radio-card">
+        <div class="radio-head"><span class="radio-lbl">Этап 01 • Теория и вводный инструктаж</span></div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          1. Прослушать вводную лекцию от инструктора или руководства отдела.<br>
+          2. Сдать устный экзамен на знание Устава МДС, КоАП РФ и правил эвакуации транспорта.<br>
+          3. Получить тег/роль стажера в спецсвязи.
+        </div>
+      </div>
+
+      <div class="radio-card">
+        <div class="radio-head"><span class="radio-lbl">Этап 02 • Эвакуация в г. Арзамас</span></div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          1. Патрулирование г. Арзамас на эвакуаторе — <b>30 минут</b> (доклады в <code>/r</code> каждые 10 минут).<br>
+          2. Эвакуировать на штрафстоянку <b>7 автомобилей</b> с нарушением ПДД (фиксация нарушения до погрузки + сдача).
+        </div>
+      </div>
+
+      <div class="radio-card">
+        <div class="radio-head"><span class="radio-lbl">Этап 03 • Мотопатруль (Мотобат)</span></div>
+        <div style="color:#cbd5e1; line-height:1.55;">
+          1. Патрулирование области на служебном мотоцикле — <b>20 минут</b> (доклады в <code>/r</code> каждые 10 минут).<br>
+          2. Остановить и проверить документы (паспорт + ПТС) у <b>3 водителей</b>.<br>
+          3. Выписать <b>2 штрафа</b> по КоАП РФ.
+        </div>
+      </div>
+
+      <div class="sec-title" style="margin-top:22px;">Текст вводной лекции (для инструкторов и замов)</div>
+      <div class="radio-card" style="border-left-color: var(--green);">
+        <div class="radio-head">
+          <span class="radio-lbl" style="color:var(--green);">Вводная лекция для стажеров МДС</span>
+          <button type="button" class="copy-mini" data-copy="lec1">📋 Скопировать</button>
+        </div>
+        <div class="radio-txt" id="lec1">Здравия желаю, бойцы! Поздравляю вас с зачислением в Мобильно-дорожную службу ГАИ.
+Главная задача нашего отдела — контроль порядка на дорогах, мотопатрулирование и эвакуация транспорта.
+Запомните основное правило: эвакуировать авто разрешено только при наличии фотофиксации нарушения парковки.
+Без скриншота нарушения буксировать машину на штрафстоянку строго запрещено — за это следует выговор.
+Во время патрулирования на эвакуаторе или мотоцикле вы обязаны включать маячки и соблюдать ПДД.
+Запрещено забирать транспорт с парковок, из дворов (если он не мешает проезду) и служебные авто госструктур.
+Доклады в рацию при патрулировании подаются строго каждые 10 минут по установленной форме.
+Для перевода в основной состав вам необходимо пройти 3 этапа стажировки и оставить рапорт через КПК.
+Вопросы по лекции имеются? Если вопросов нет — приступаем к работе!</div>
+      </div>
+    </div>
+  </div>
+  <!-- ВКЛАДКА 5: ДОКЛАДЫ В РАЦИЮ -->
+  <div class="page" id="page_binds">
+    <div class="panel" style="max-width: 640px; margin: 0 auto;">
+      <div class="sec-title" style="justify-content: center;">Шаблоны докладов в рацию (/r)</div>
+
+      <div class="radio-card" style="text-align: center; border-left: none; border-top: 3px solid var(--primary);">
+        <div class="radio-head" style="justify-content: center;">
+          <span class="radio-lbl">Выезд на эвакуацию / мотопатруль</span>
+          <button type="button" class="copy-mini" data-copy="r1">📋 Копия</button>
+        </div>
+        <div class="radio-txt" id="r1">/r Докладывает: [Фамилия]. Выехал на эвакуацию ТС в г. Арзамас. Состав: 1.</div>
+      </div>
+
+      <div class="radio-card" style="text-align: center; border-left: none; border-top: 3px solid var(--primary);">
+        <div class="radio-head" style="justify-content: center;">
+          <span class="radio-lbl">Промежуточный доклад (каждые 10 минут)</span>
+          <button type="button" class="copy-mini" data-copy="r2">📋 Копия</button>
+        </div>
+        <div class="radio-txt" id="r2">/r Докладывает: [Фамилия]. Продолжаю эвакуацию ТС в г. Арзамас. Эвакуировано: [X] авто.</div>
+      </div>
+
+      <div class="radio-card" style="text-align: center; border-left: none; border-top: 3px solid var(--primary);">
+        <div class="radio-head" style="justify-content: center;">
+          <span class="radio-lbl">Завершение патрулирования / эвакуации</span>
+          <button type="button" class="copy-mini" data-copy="r3">📋 Копия</button>
+        </div>
+        <div class="radio-txt" id="r3">/r Докладывает: [Фамилия]. Закончил работу на эвакуаторе. Итог: [X] авто.</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ВКЛАДКА 6: КРИТЕРИИ ПОВЫШЕНИЯ -->
+  <div class="page" id="page_promo">
+    <div class="panel">
+      <div class="sec-title">Система повышения сотрудников МДС (5 ➔ 12 ранг)</div>
+      <p style="font-size:13px; color:var(--muted); margin-top:0; margin-bottom:16px;">
+        Все скриншоты в рапорте на повышение должны быть сделаны строго с <code>/time</code>, а доклады в рацию при патрулировании и на постах подаются каждые <b>10 минут</b>.
+      </p>
+
+      <div class="radio-card" style="border-left-color: var(--accent);">
+        <div class="radio-head">
+          <span class="radio-lbl">Прапорщик полиции [5] ➔ Младший лейтенант полиции [6]</span>
+          <span class="pts-badge">8 заданий</span>
+        </div>
+        <ul class="list" style="margin-top:6px;">
+          <li>Проверить <b>25 документов</b>;</li>
+          <li>Выписать <b>15 штрафов</b>;</li>
+          <li>Присутствовать на <b>3 тренировках</b>;</li>
+          <li>Присутствовать на <b>4 лекциях</b>;</li>
+          <li>Отбуксировать <b>25 транспортных средств</b>;</li>
+          <li>Нахождение на нестационарном посту на протяжении <b>30 минут</b>;</li>
+          <li>Выполнить поручение от руководства МДС (не менее <b>5 отыгровок</b> в <code>/me</code> и <code>/do</code>);</li>
+          <li>Патрулирование по всей Нижегородской области на протяжении <b>30 минут</b> (доклады каждые 10 минут).</li>
+        </ul>
+      </div>
+
+      <div class="radio-card" style="border-left-color: var(--primary);">
+        <div class="radio-head">
+          <span class="radio-lbl">Младший лейтенант полиции [6] ➔ Лейтенант полиции [7]</span>
+          <span class="pts-badge">5 заданий</span>
+        </div>
+        <ul class="list" style="margin-top:6px;">
+          <li>Проверить <b>30 документов</b>;</li>
+          <li>Выписать <b>15 штрафов</b>;</li>
+          <li>Отбуксировать <b>25 транспортных средств</b>;</li>
+          <li>Патрулирование по всей Нижегородской области на протяжении <b>30 минут</b> (доклады каждые 10 минут);</li>
+          <li>Выполнить поручение от руководства МДС (не менее <b>5 отыгровок</b> в <code>/me</code> и <code>/do</code>).</li>
+        </ul>
+      </div>
+
+      <div class="radio-card" style="border-left-color: var(--green);">
+        <div class="radio-head">
+          <span class="radio-lbl" style="color:var(--green);">Лейтенант полиции [7] ➔ Старший лейтенант полиции [8]</span>
+          <span class="pts-badge">4 задания</span>
+        </div>
+        <ul class="list" style="margin-top:6px;">
+          <li>Проверить <b>40 документов</b>;</li>
+          <li>Выписать <b>25 штрафов</b>;</li>
+          <li>Отбуксировать <b>35 транспортных средств</b>;</li>
+          <li>Патрулирование по всей Нижегородской области на протяжении <b>70 минут</b>.</li>
+        </ul>
+      </div>
+
+      <div class="radio-card" style="border-left-color: var(--amber);">
+        <div class="radio-head">
+          <span class="radio-lbl" style="color:var(--amber);">Старший лейтенант полиции [8] ➔ Капитан полиции [9]</span>
+          <span class="pts-badge">4 задания</span>
+        </div>
+        <ul class="list" style="margin-top:6px;">
+          <li>Проверить <b>50 документов</b>;</li>
+          <li>Выписать <b>30 штрафов</b>;</li>
+          <li>Отбуксировать <b>40 транспортных средств</b>;</li>
+          <li>Патрулирование по всей Нижегородской области на протяжении <b>80 минут</b>.</li>
+        </ul>
+      </div>
+
+      <div class="radio-card" style="border-left-color: #a855f7; background: linear-gradient(90deg, rgba(168,85,247,0.1), var(--bg));">
+        <div class="radio-head">
+          <span class="radio-lbl" style="color:#c084fc;">Капитан полиции [9] ➔ Полковник полиции [12]</span>
+          <span class="pts-badge" style="color:#c084fc;">7 дней работы</span>
+        </div>
+        <ul class="list" style="margin-top:6px;">
+          <li>Проделанная работа на протяжении <b>7 дней</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>Мобильно-дорожная служба ГАИ • Amazing SKY</span>
+  <span>Создатель: <b>Начальник МДС Danila_Borodach</b> • 13.12.2026</span>
+</div>
+
+<script>
+(function() {
+  var tabs = new Array('home', 'rules', 'main', 'intern', 'binds', 'promo');
+  function openTab(name) {
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs.at(i);
+      document.getElementById('btn_' + t).classList.toggle('active', t === name);
+      document.getElementById('page_' + t).classList.toggle('active', t === name);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.getElementById('btn_home').onclick = function() { openTab('home'); };
+  document.getElementById('btn_rules').onclick = function() { openTab('rules'); };
+  document.getElementById('btn_main').onclick = function() { openTab('main'); };
+  document.getElementById('btn_intern').onclick = function() { openTab('intern'); };
+  document.getElementById('btn_binds').onclick = function() { openTab('binds'); };
+  document.getElementById('btn_promo').onclick = function() { openTab('promo'); };
+
+  var copyBtns = document.querySelectorAll('.copy-mini');
+  for (var j = 0; j < copyBtns.length; j++) {
+    copyBtns.item(j).onclick = function() {
+      var btn = this;
+      var targetId = btn.getAttribute('data-copy');
+      var txt = document.getElementById(targetId).innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function() {
+          var old = btn.innerText;
+          btn.innerText = '✓ Скопировано';
+          setTimeout(function() { btn.innerText = old; }, 1500);
+        });
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>

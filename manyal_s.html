@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мануал стажёра МДС | Amazing SKY</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background-color: #0b131e; color: #e2e8f0; line-height: 1.6; padding-bottom: 50px; }
+
+  input[type="radio"].tab-radio { display: none; }
+
+  .nav-bar {
+    background: #0f1a29;
+    border-bottom: 1px solid #1e314d;
+    padding: 12px 30px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: #162438;
+    color: #94a3b8;
+    border: 1px solid #233857;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+    user-select: none;
+  }
+  .nav-btn:hover { background: #1e314d; color: #fff; }
+
+  #r1:checked ~ .nav-bar label[for="r1"],
+  #r2:checked ~ .nav-bar label[for="r2"],
+  #r3:checked ~ .nav-bar label[for="r3"],
+  #r4:checked ~ .nav-bar label[for="r4"] {
+    background: #0284c7;
+    color: #fff;
+    border-color: #38bdf8;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+
+  .hero { text-align: center; margin-bottom: 35px; padding: 25px; background: linear-gradient(180deg, #101e30 0%, #0b131e 100%); border: 1px solid #1e314d; border-radius: 12px; }
+  .badge { display: inline-block; background: rgba(2, 132, 199, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+  .hero h1 { font-size: 28px; color: #fff; margin-bottom: 8px; }
+  .hero p { color: #94a3b8; font-size: 14px; }
+
+  .section { display: none; }
+  #r1:checked ~ .container #tab1,
+  #r2:checked ~ .container #tab2,
+  #r3:checked ~ .container #tab3,
+  #r4:checked ~ .container #tab4 {
+    display: block;
+  }
+
+  .sec-title { font-size: 15px; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.8px; margin: 25px 0 12px; border-left: 3px solid #0284c7; padding-left: 10px; }
+  .card { background: #101c2c; border: 1px solid #1e314d; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .card p { color: #cbd5e1; font-size: 14px; margin-bottom: 10px; }
+  .card ul { padding-left: 20px; color: #cbd5e1; font-size: 14px; }
+  .card li { margin-bottom: 8px; }
+
+  .roster-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #132236; border: 1px solid #213754; padding: 12px 18px; border-radius: 8px; margin-bottom: 8px;
+  }
+  .roster-role { color: #94a3b8; font-size: 14px; font-weight: 500; }
+  .roster-name { color: #fff; font-weight: 700; font-size: 14px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 15px; }
+  .tip-card { background: #101c2c; border: 1px solid #1e314d; border-radius: 10px; padding: 18px; }
+  .tip-card h4 { color: #fbbf24; font-size: 14px; margin-bottom: 8px; }
+  .tip-card p { font-size: 13px; color: #cbd5e1; }
+
+  .report-box {
+    background: #09101a; border: 1px solid #1e314d; border-radius: 8px; padding: 12px 15px;
+    margin-bottom: 10px;
+  }
+  .report-text { font-family: 'Consolas', monospace; font-size: 13px; color: #7dd3fc; user-select: all; }
+  .warn { color: #f87171; font-weight: 600; }
+  .ok { color: #4ade80; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<input type="radio" name="tabs" id="r1" class="tab-radio" checked>
+<input type="radio" name="tabs" id="r2" class="tab-radio">
+<input type="radio" name="tabs" id="r3" class="tab-radio">
+<input type="radio" name="tabs" id="r4" class="tab-radio">
+
+<div class="nav-bar">
+  <label for="r1" class="nav-btn">1. Общая информация</label>
+  <label for="r2" class="nav-btn">2. Правила стажировки</label>
+  <label for="r3" class="nav-btn">3. Доклады в рацию</label>
+  <label for="r4" class="nav-btn">4. Критерии сдачи стажировки</label>
+</div>
+
+<div class="container">
+  <div class="hero">
+    <div class="badge">Мобильно-дорожная служба ГАИ • Стажировка</div>
+    <h1>Мануал стажёра МДС | SKY</h1>
+    <p>Обучающий справочник для стажёров подразделения • Руководитель: Начальник МДС Danila_Borodach</p>
+  </div>
+
+  <!-- ВКЛАДКА 1 -->
+  <div id="tab1" class="section">
+    <div class="sec-title">О подразделении МДС</div>
+    <div class="card">
+      <p><strong>Мобильно-дорожная служба (МДС)</strong> — оперативное подразделение Государственной автомобильной инспекции на сервере Amazing SKY.</p>
+      <p>Главные задачи отдела: контроль безопасности дорожного движения, быстрое реагирование на вызовы срочной помощи (SOS), оформление ДТП, пресечение грубых нарушений ПДД и принудительная эвакуация транспорта на штрафстоянку.</p>
+    </div>
+
+    <div class="sec-title">Руководство подразделения</div>
+    <div class="roster-row">
+      <span class="roster-role">Начальник МДС</span>
+      <span class="roster-name">Данила Бородич (Danila_Borodach)</span>
+    </div>
+    <div class="roster-row">
+      <span class="roster-role">Первый заместитель начальника МДС</span>
+      <span class="roster-name">Митя Династи (Mitya_Dinasty)</span>
+    </div>
+    <div class="roster-row">
+      <span class="roster-role">Второй заместитель начальника МДС</span>
+      <span class="roster-name">Сергей Маслов (Sergei_Maslov)</span>
+    </div>
+
+    <div class="sec-title">Служебные факты и советы для стажёров</div>
+    <div class="grid-2">
+      <div class="tip-card">
+        <h4>⏱ Правило 10 минут</h4>
+        <p>При патрулировании допускается погрешность доклада в <strong>±1–2 минуты</strong>. Пропуск доклада более чем на 5 минут аннулирует отрезок патруля при проверке отчёта.</p>
+      </div>
+      <div class="tip-card">
+        <h4>📸 Защита от жалоб (Эвакуация)</h4>
+        <p>Скриншот нарушения парковки с <code>/time</code> делается <span class="warn">строго до подцепления крюка</span>. Фото уже прицепленной машины не доказывает нарушение и ведёт к отказу.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2 -->
+  <div id="tab2" class="section">
+    <div class="sec-title">Регламент прохождения стажировки</div>
+    <div class="card">
+      <ul>
+        <li><span class="ok">Выезд на службу:</span> стажёр выезжает в патруль на эвакуаторе или на вызов только с соблюдением устава ГАИ и внутреннего регламента МДС.</li>
+        <li><span class="warn">Зимний регламент:</span> использование служебных мотоциклов (Мотобат) в зимний период <strong>строго запрещено</strong>. Вся работа ведётся на служебных автомобилях и эвакуаторах.</li>
+        <li><span class="ok">Фиксация работы:</span> каждый этап работы (начало/продолжение/конец патруля, нарушение до эвакуации, принятие вызова SOS) фиксируется скриншотом с <code>/time</code>.</li>
+        <li><span class="warn">Дисциплина в рации:</span> все доклады подаются строго по установленной форме без лишних тегов и флуда.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3 -->
+  <div id="tab3" class="section">
+    <div class="sec-title">Патрулирование на эвакуаторе (каждые 10 минут)</div>
+    <div class="report-box">
+      <div class="report-text">Докладывает: Фамилия. Начал патрулирование на эвакуаторе по г. Арзамас. Состав: 1 человек.</div>
+    </div>
+    <div class="report-box">
+      <div class="report-text">Докладывает: Фамилия. Продолжаю патрулирование на эвакуаторе по г. Арзамас. Состав: 1 человек.</div>
+    </div>
+    <div class="report-box">
+      <div class="report-text">Докладывает: Фамилия. Закончил патрулирование на эвакуаторе по г. Арзамас. Состав: 1 человек.</div>
+    </div>
+
+    <div class="sec-title">Вызовы срочной помощи (SOS)</div>
+    <div class="report-box">
+      <div class="report-text">Докладывает: Фамилия. Принял вызов срочной помощи.</div>
+    </div>
+
+    <div class="sec-title">Эвакуация транспортных средств</div>
+    <div class="report-box">
+      <div class="report-text">Докладывает: Фамилия. Начал эвакуацию ТС на штрафстоянку.</div>
+    </div>
+    <div class="report-box">
+      <div class="report-text">Докладывает: Фамилия. Закончил эвакуацию ТС на штрафстоянку.</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4 -->
+  <div id="tab4" class="section">
+    <div class="sec-title">Задания для перевода в Основной состав МДС</div>
+    <div class="card">
+      <ul>
+        <li><strong>Патрулирование на эвакуаторе по г. Арзамас</strong> — 30 минут (доклады каждые 10 минут).</li>
+        <li><strong>Принудительная эвакуация ТС</strong> — 7 автомобилей на штрафстоянку (строго с фото нарушения до подцепления крюка).</li>
+        <li><strong>Отработка вызовов SOS</strong> — 3 выезда на вызовы срочной помощи.</li>
+        <li><strong>Аттестация</strong> — прослушать вводную лекцию и сдать устный зачёт руководству или старшему инспектору МДС.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
