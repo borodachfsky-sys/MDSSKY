@@ -82,13 +82,13 @@
     <div class="inp-group">
       <label>Специальное звание</label>
       <select id="rank">
-<option value="Прапорщик">Прапорщик</option>
-<option value="Младший лейтенант">Младший лейтенант</option>
-<option value="Лейтенант">Лейтенант</option>
-<option value="Старший лейтенант">Старший лейтенант</option>
-<option value="Капитан">Капитан</option>
-<option value="Майор">Майор</option>
-<option value="Подполковник">Подполковник</option>
+        <option value="Прапорщик">Прапорщик</option>
+        <option value="Младший лейтенант">Младший лейтенант</option>
+        <option value="Лейтенант">Лейтенант</option>
+        <option value="Старший лейтенант">Старший лейтенант</option>
+        <option value="Капитан">Капитан</option>
+        <option value="Майор">Майор</option>
+        <option value="Подполковник">Подполковник</option>
       </select>
     </div>
     <div class="inp-group">
@@ -101,54 +101,61 @@
       </select>
     </div>
   </div>
+
   <div class="sec-bar">
     <span class="sec-lbl">Выполненная работа за неделю</span>
     <button type="button" class="btn-add" id="btnAdd">+ Добавить пункт</button>
   </div>
   <div id="workList"></div>
+
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-val" id="totPts">0 / 35</div>
       <div class="stat-lbl">Набрано баллов</div>
-      <span class="stat-badge b-warn" id="badgePts">Норма: 35 баллов</span>
+      <span class="stat-badge b-warn" id="badgePts">Нужно еще 35 б.</span>
     </div>
     <div class="stat-card">
       <div class="stat-val" id="totEvac">0 / 20</div>
-      <div class="stat-lbl">Эвакуация ТС</div>
-      <span class="stat-badge b-warn" id="badgeEvac">Мин. 20 машин</span>
+      <div class="stat-lbl">Эвакуировано ТС</div>
+      <span class="stat-badge b-warn" id="badgeEvac">Нужно еще 20 авто</span>
     </div>
     <div class="stat-card">
       <div class="stat-val" id="totBonus">0 ₽</div>
-      <div class="stat-lbl">Расчет премии</div>
-      <span class="stat-badge b-info" id="badgeBonus">От 35 баллов</span>
+      <div class="stat-lbl">Расчетная премия</div>
+      <span class="stat-badge b-info" id="badgeBonus">От 35 б. и 20 авто</span>
     </div>
   </div>
+
   <div class="tip-box">
     <span class="tip-icon">💡</span>
-    <div id="tipText"><b>Совет КПК:</b> Для закрытия недельной нормы наберите минимум <b>35 баллов</b> и эвакуируйте <b>20 авто</b>. Не забывайте делать скриншот нарушения до погрузки на эвакуатор!</div>
+    <div id="tipText"><b>Подсказка КПК:</b> До закрытия нормы осталось <b>35 б.</b> и <b>20 эвакуаций</b>. Проверьте, чтобы на скринах был виден /time!</div>
   </div>
+
   <div class="actions-row">
-    <button type="button" class="btn-main" id="btnSend">Отправить отчет руководству</button>
-    <button type="button" class="btn-copy" id="btnCopy" title="Скопировать текст рапорта">📋 Копия</button>
+    <button type="button" class="btn-main" id="btnSend">Отправить рапорт руководству</button>
+    <button type="button" class="btn-copy" id="btnCopy">📋 Скопировать</button>
   </div>
   <div class="msg-box" id="alert"></div>
+
   <div class="credits">Создатель: <span>Начальник МДС Danila_Borodach</span> • 13.12.2026</div>
 </div>
 <script>
 (function() {
-  var TOKEN = 'vk1.a.x3dnwDsPXuw9af0U4Mxl0qLUFVCqREzSgs0LLhPHZW1nlghZm4y9uv9kGjQ6pWEMQ3aBd3TWawOuCbwqo5rYULO98_gbai0Gvpz4pHjJPCUWwQEpL10nQNIFUiPzuzSe508VxwkGRnW_zdYzDxKBZMD1wzTAqw7R_ab9BqT5f4igoxyyhemx93hZHXOqYvDHewPjdgUA3Qjmye0FeT9iMw';
-  var IDS = '742660265,839720204,809940113';
+  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb.firebaseio.com";
 
-  var TASKS = new Array(
+  var TASKS = [
     { id: 'evac', name: 'Эвакуация ТС на штрафстоянку (1 авто)', pts: 1 },
     { id: 'moto', name: 'Мотопатруль / патруль области (30 мин)', pts: 3 },
     { id: 'fine', name: 'Выписанный штраф по КоАП РФ (1 штраф)', pts: 1 },
     { id: 'dtp',  name: 'Оформление ДТП / задержание при погоне', pts: 2 },
     { id: 'spec', name: 'Участие в СО / рейде / сопровождении', pts: 4 },
     { id: 'exam', name: 'Принятие экзамена / лекция стажерам', pts: 3 }
-  );
+  ];
 
   var rowId = 0;
+
+  var savedNick = localStorage.getItem('mds_user_nick');
+  if (savedNick) document.getElementById('nick').value = savedNick;
 
   function addRow() {
     rowId++;
@@ -159,7 +166,7 @@
 
     var opts = '';
     for (var i = 0; i < TASKS.length; i++) {
-      var t = TASKS.at(i);
+      var t = TASKS[i];
       opts += '<option value="' + i + '">' + t.name + ' (' + t.pts + ' б.)</option>';
     }
 
@@ -189,11 +196,11 @@
     var totalEvac = 0;
 
     for (var i = 0; i < items.length; i++) {
-      var id = items.item(i).id.replace('row_', '');
+      var id = items[i].id.replace('row_', '');
       var tIdx = parseInt(document.getElementById('sel_' + id).value, 10);
       var cnt = parseInt(document.getElementById('cnt_' + id).value, 10) || 0;
       if (cnt < 0) cnt = 0;
-      var task = TASKS.at(tIdx);
+      var task = TASKS[tIdx];
       var sub = task.pts * cnt;
       document.getElementById('pts_' + id).innerText = sub + ' б.';
       totalPts += sub;
@@ -253,7 +260,7 @@
     var totalEvac = 0;
 
     for (var i = 0; i < items.length; i++) {
-      var id = items.item(i).id.replace('row_', '');
+      var id = items[i].id.replace('row_', '');
       var tIdx = parseInt(document.getElementById('sel_' + id).value, 10);
       var cnt = parseInt(document.getElementById('cnt_' + id).value, 10) || 0;
       var url = document.getElementById('url_' + id).value.trim();
@@ -261,7 +268,7 @@
       if (cnt < 1) { al.className = 'msg-box err'; al.innerText = '❌ Укажите корректное количество в пункте №' + (i + 1); return null; }
       if (!url) { al.className = 'msg-box err'; al.innerText = '❌ Вставьте ссылку на скриншоты в пункте №' + (i + 1); return null; }
 
-      var task = TASKS.at(tIdx);
+      var task = TASKS[tIdx];
       var sub = task.pts * cnt;
       totalPts += sub;
       if (task.id === 'evac') totalEvac += cnt;
@@ -270,81 +277,73 @@
     }
 
     var normStatus = (totalPts >= 35 && totalEvac >= 20) ? '✅ ВЫПОЛНЕНА' : '⚠️ НЕ ПОЛНОСТЬЮ';
-    return '📊 ЕЖЕНЕДЕЛЬНЫЙ ОТЧЕТ МДС\n' +
-           '━━━━━━━━━━━━━━━━━━━━\n' +
-           '👤 Сотрудник: ' + nick + '\n' +
-           '🎖 Звание: ' + rank + '\n' +
-           '🛡 Должность: ' + role + '\n' +
-           '📅 В отделе с: ' + jDate + '\n' +
-           '🏆 Итог: ' + totalPts + ' б. | Эвакуация: ' + totalEvac + ' авто\n' +
-           '📌 Норма (35 б. / 20 авто): ' + normStatus + '\n\n' +
-           lines.trim() + '\n' +
-           '━━━━━━━━━━━━━━━━━━━━\n' +
-           '#ОтчетМДС #ГАИ_SKY';
+    var text = '📊 ЕЖЕНЕДЕЛЬНЫЙ ОТЧЕТ МДС\n' +
+               '👤 Сотрудник: ' + nick + '\n' +
+               '🎖 Звание: ' + rank + ' | Должность: ' + role + '\n' +
+               '📅 В отделе с: ' + jDate + '\n' +
+               '🏆 Итог: ' + totalPts + ' б. | Эвакуация: ' + totalEvac + ' авто\n' +
+               '📌 Норма (35 б. / 20 авто): ' + normStatus + '\n\n' +
+               lines.trim();
+
+    return { nick: nick, rank: rank, role: role, totalPts: totalPts, totalEvac: totalEvac, text: text };
   }
 
   document.getElementById('btnAdd').onclick = addRow;
   addRow();
 
   document.getElementById('btnCopy').onclick = function() {
-    var msg = buildReport();
-    if (!msg) return;
+    var rep = buildReport();
+    if (!rep) return;
     var al = document.getElementById('alert');
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(msg).then(function() {
+      navigator.clipboard.writeText(rep.text).then(function() {
         al.className = 'msg-box ok'; al.innerText = '📋 Текст готового рапорта скопирован в буфер обмена!';
       });
     }
   };
 
-  document.getElementById('btnSend').onclick = function() {
-    var msg = buildReport();
-    if (!msg) return;
+  document.getElementById('btnSend').onclick = async function() {
+    var rep = buildReport();
+    if (!rep) return;
 
     var al = document.getElementById('alert');
     var btn = document.getElementById('btnSend');
-    btn.disabled = true; btn.innerText = 'Отправка в ВК...'; al.className = 'msg-box';
+    btn.disabled = true;
+    btn.innerText = 'Отправка руководству...';
+    al.className = 'msg-box';
 
-    var list = IDS.split(',');
-    var done = 0;
-    var errs = new Array();
+    localStorage.setItem('mds_user_nick', rep.nick);
 
-    function sendOne(uid) {
-      var cb = 'vk_' + uid + '_' + Math.floor(Math.random() * 1000000);
-      window[cb] = function(res) {
-        delete window[cb];
-        if (sc.parentNode) sc.parentNode.removeChild(sc);
-        done++;
-        if (!res.response) errs.push(uid + ': ' + (res.error ? res.error.error_msg : 'ошибка'));
-        if (done === list.length) {
-          btn.disabled = false; btn.innerText = 'Отправить рапорт руководству';
-          if (errs.length === 0) {
-            al.className = 'msg-box ok'; al.innerText = '✅ Рапорт успешно доставлен руководству отдела, его проверят в скором времени!';
-            document.getElementById('link1').value = '';
-            document.getElementById('link2').value = '';
-            document.getElementById('link3').value = '';
-          } else {
-            al.className = 'msg-box err'; al.innerText = '⚠️ Ошибка доставки: ' + errs.join('; ');
-          }
-        }
-      };
-      var host = 'api.' + 'vk.' + 'com';
-      var url = 'https://' + host + '/method/messages.send?peer_id=' + encodeURIComponent(uid) +
-        '&random_id=' + Math.floor(Math.random() * 2000000000) +
-        '&message=' + encodeURIComponent(msg) +
-        '&access_token=' + encodeURIComponent(TOKEN) +
-        '&v=5.199&callback=' + cb;
-      var sc = document.createElement('script');
-      sc.src = url;
-      sc.onerror = function() {
-        done++; errs.push(uid + ': сбой сети');
-        if (done === list.length) { btn.disabled = false; btn.innerText = 'Отправить отчет руководству'; al.className = 'msg-box err'; al.innerText = '❌ Сбой сети'; }
-      };
-      document.body.appendChild(sc);
-    }
+    var reportData = {
+      nick: rep.nick,
+      type: 'Еженедельный отчёт (' + rep.totalPts + ' б. / ' + rep.totalEvac + ' эвак.)',
+      rank: rep.rank + ' (' + rep.role + ')',
+      proofs: rep.text,
+      status: 'pending',
+      comment: '',
+      checkedBy: '',
+      createdAt: new Date().toLocaleString('ru-RU')
+    };
 
-    for (var k = 0; k < list.length; k++) {
-      sendOne(list.at(k).trim());
+    try {
+      var res = await fetch(FIREBASE_URL + '/reports.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reportData)
+      });
+      if (!res.ok) throw new Error('Ошибка сети');
+
+      document.getElementById('workList').innerHTML = '';
+      rowId = 0;
+      addRow();
+      al.className = 'msg-box ok';
+      al.innerText = '✅ Еженедельный рапорт доставлен руководству! Проверяйте вердикт во вкладке «🔍 Вердикты».';
+    } catch (e) {
+      al.className = 'msg-box err';
+      al.innerText = '⚠️ Ошибка соединения с базой данных. Проверьте интернет.';
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Отправить рапорт руководству';
     }
   };
 })();
