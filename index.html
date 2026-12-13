@@ -177,14 +177,14 @@
         <div class="card">
           <h4>Добавить сотрудника в реестр МДС</h4>
           <div class="roster-grid">
-            <input type="text" class="inp-field" id="m-nick" placeholder="Ник (Ivan_Ivanov)" style="margin:0;">
+            <input type="text" class="inp-field" id="m-nick" placeholder="Ник (Ivan_Ivanov)" autocomplete="off" style="margin:0;">
             <select class="sel-field" id="m-role" style="margin:0;">
               <option value="Стажёр МДС">Стажёр МДС</option>
               <option value="Инспектор МДС">Инспектор МДС</option>
               <option value="Старший инспектор МДС">Старший инспектор МДС</option>
-              <option value="Заместитель МДС">Заместитель МДС</option>
+              <option value="Инструктор МДС">Инструктор МДС</option>
             </select>
-           <input type="text" class="inp-field" id="m-vk" placeholder="VK (@юз или ссылка)" autocomplete="off" style="margin:0;">
+            <input type="text" class="inp-field" id="m-vk" placeholder="VK (@юз или ссылка)" autocomplete="off" style="margin:0;">
             <button class="action-btn" onclick="addMember()">+ Добавить</button>
           </div>
         </div>
@@ -209,7 +209,7 @@
   </div>
 </div>
 <script>
-  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb.firebaseio.com";
+  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb." + "firebaseio.com";
   const STAFF_PWD = "SKYMDS7564";
   const ADMIN_PWD = "MDS_LEADER2026";
 
@@ -314,7 +314,155 @@
     loadAdminReports();
   }
 
-   async function loadRoster() {
+  async function loadAdminReports() {
+    const list = document.getElementById('admin-reports-list');
+    list.innerHTML = '<div class="card">Загрузка отчетов...</div>';
+    try {
+      const res = await fetch(`${FIREBASE_URL}/reports.json`);
+      const data = await res.json();
+      if (!data) return list.innerHTML = '<div class="card">Отчетов пока нет.</div>';
+
+      let items = Object.entries(data).map(([id, r]) => ({ id, ...r })).reverse();
+      if (adminFilter === 'pending') items = items.filter(r => r.status === 'pending' && !r.closed);
+      if (!items.length) return list.innerHTML = '<div class="card">Непроверенных отчетов нет!</div>';
+
+      list.innerHTML = items.map(r => {
+        let badges = '<span class="badge b-wait">Ожидает</span>';
+        if (r.status === 'approved') badges = '<span class="badge b-ok">Одобрено</span>';
+        if (r.status === 'rejected') badges = '<span class="badge b-no">Отказано</span>';
+        if (r.paid) badges += '<span class="badge b-paid">💰 Премия выплачена</span>';
+        if (r.closed) badges += '<span class="badge b-locked">🔒 Закрыт</span>';
+
+        let controls = '';
+        if (r.closed) {
+          controls = `<div class="verdict-note"><b>Проверил:</b> ${esc(r.checkedBy)}<br><b>Вердикт:</b> ${esc(r.comment)}</div>
+                      <div class="closed-banner">🔒 Отчёт закрыт и заблокирован от изменений</div>`;
+        } else {
+          const payBtn = (r.status === 'approved' && !r.paid) ? `<button class="action-btn btn-gold" onclick="markPaid('${r.id}')">💰 Выплатил премию</button>` : '';
+          const closeBtn = (r.status !== 'pending') ? `<button class="action-btn btn-close-rep" onclick="closeReport('${r.id}')">🔒 Закрыть</button>` : '';
+          controls = `
+            <div class="tpl-row">
+              <span class="tpl-chip" onclick="addTpl('${r.id}', 'нет /time на скриншотах')">+ Нет /time</span>
+              <span class="tpl-chip" onclick="addTpl('${r.id}', 'нерабочая ссылка на доказательства')">+ Нерабочая ссылка</span>
+              <span class="tpl-chip" onclick="addTpl('${r.id}', 'не хватает скриншотов работы')">+ Не хватает скринов</span>
+              <span class="tpl-chip" onclick="addTpl('${r.id}', 'нарушен интервал докладов в рацию')">+ Интервал докладов</span>
+            </div>
+            <textarea class="txt-field" id="comm-${r.id}" placeholder="Напишите недостатки или комментарий...">${esc(r.comment || '')}</textarea>
+            <div class="btn-row">
+              <button class="action-btn btn-ok" onclick="sendVerdict('${r.id}', 'approved')">✅ Одобрено</button>
+              <button class="action-btn btn-no" onclick="sendVerdict('${r.id}', 'rejected')">❌ Отказано</button>
+              ${payBtn}${closeBtn}
+            </div>`;
+        }
+        return `<div class="card">
+          <div class="rep-top"><b>${esc(r.nick)}</b><div>${badges}</div></div>
+          <div class="rep-meta"><b>${esc(r.type || 'Отчёт')}</b> • ${esc(r.rank || '-')} • ${esc(r.createdAt || '')}</div>
+          <div class="rep-text">${esc(r.proofs || '').replace(/\n/g, '<br>')}</div>
+          ${controls}
+        </div>`;
+      }).join('');
+    } catch (e) { list.innerHTML = '<div class="card">Ошибка загрузки базы.</div>'; }
+  }
+  async function sendVerdict(id, status) {
+    const adminNick = document.getElementById('admin-nick').value;
+    const comment = document.getElementById('comm-' + id).value.trim();
+    if (status === 'rejected' && !comment) return alert('При отказе обязательно укажите недостатки!');
+    localStorage.setItem('mds_admin_nick', adminNick);
+
+    await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, comment: comment || 'Одобрено без замечаний', checkedBy: adminNick })
+    });
+    loadAdminReports();
+  }
+
+  async function markPaid(id) {
+    await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paid: true })
+    });
+    loadAdminReports();
+  }
+
+  async function closeReport(id) {
+    if (!confirm('Закрыть отчет? После закрытия изменить его будет невозможно!')) return;
+    await fetch(`${FIREBASE_URL}/reports/${id}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ closed: true })
+    });
+    loadAdminReports();
+  }
+
+  async function checkMyReports() {
+    const nick = document.getElementById('search-nick').value.trim();
+    const list = document.getElementById('my-reports-list');
+    const memBox = document.getElementById('my-member-info');
+    if (!nick) return alert('Введите игровой ник!');
+    localStorage.setItem('mds_user_nick', nick);
+    list.innerHTML = '<div class="card">Загрузка...</div>';
+    memBox.innerHTML = '';
+
+    try {
+      const [repRes, memRes] = await Promise.all([
+        fetch(`${FIREBASE_URL}/reports.json`),
+        fetch(`${FIREBASE_URL}/roster.json`)
+      ]);
+      const repData = await repRes.json();
+      const memData = await memRes.json();
+
+      if (memData) {
+        const found = Object.values(memData).find(m => m.nick && m.nick.toLowerCase() === nick.toLowerCase());
+        if (found) {
+          memBox.innerHTML = `<div class="card" style="border-left:3px solid #38bdf8;">
+            <b>Карточка сотрудника:</b> ${esc(found.nick)} (${esc(found.role)})<br>
+            <span style="font-size:13px;color:#94a3b8;">Активные выговоры: <b style="color:${found.warns > 0 ? '#f87171' : '#4ade80'}">${found.warns || 0} / 3</b> ${found.warnReason ? '(' + esc(found.warnReason) + ')' : ''}</span>
+          </div>`;
+        }
+      }
+
+      if (!repData) return list.innerHTML = '<div class="card">Отчетов пока нет.</div>';
+      const items = Object.entries(repData).map(([id, r]) => ({ id, ...r }))
+        .filter(r => r.nick && r.nick.toLowerCase() === nick.toLowerCase()).reverse();
+
+      if (!items.length) return list.innerHTML = '<div class="card">Отчеты с ником <b>' + esc(nick) + '</b> не найдены.</div>';
+
+      list.innerHTML = items.map(r => {
+        let b = '<span class="badge b-wait">На проверке</span>';
+        if (r.status === 'approved') b = '<span class="badge b-ok">Одобрено</span>';
+        if (r.status === 'rejected') b = '<span class="badge b-no">Отказано</span>';
+        if (r.paid) b += '<span class="badge b-paid">💰 Премия выплачена</span>';
+
+        const note = r.status !== 'pending' ? `<div class="verdict-note"><b>Проверил:</b> ${esc(r.checkedBy)}<br><b>Вердикт / Недостатки:</b> ${esc(r.comment)}</div>` : '';
+        return `<div class="card">
+          <div class="rep-top"><b>${esc(r.type || 'Отчёт')}</b><div>${b}</div></div>
+          <div class="rep-meta">${esc(r.rank || '-')} • ${esc(r.createdAt || '')}</div>
+          <div class="rep-text">${esc(r.proofs || '').replace(/\n/g, '<br>')}</div>
+          ${note}
+        </div>`;
+      }).join('');
+    } catch (e) { list.innerHTML = '<div class="card">Ошибка связи с базой.</div>'; }
+  }
+
+  async function addMember() {
+    const nick = document.getElementById('m-nick').value.trim();
+    const role = document.getElementById('m-role').value;
+    const vkId = document.getElementById('m-vk').value.trim();
+    if (!nick) return alert('Введите ник сотрудника!');
+
+    await fetch(`${FIREBASE_URL}/roster.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nick, role, vkId, warns: 0, warnReason: '' })
+    });
+    document.getElementById('m-nick').value = '';
+    document.getElementById('m-vk').value = '';
+    loadRoster();
+  }
+
+  async function loadRoster() {
     const box = document.getElementById('roster-list');
     box.innerHTML = '<div class="card">Загрузка состава...</div>';
     const res = await fetch(`${FIREBASE_URL}/roster.json`);
@@ -325,7 +473,7 @@
       <div class="member-row">
         <div>
           <b>${esc(m.nick)}</b> <span style="color:#38bdf8;font-size:12px;">(${esc(m.role)})</span>
-          <div style="font-size:12px;color:#94a3b8;">Выговоры: <b style="color:${m.warns > 0 ? '#f87171' : '#4ade80'}">${m.warns || 0}/3</b> ${m.warnReason ? '• ' + esc(m.warnReason) : ''} ${m.vkId ? '• VK ID: ' + esc(m.vkId) : ''}</div>
+          <div style="font-size:12px;color:#94a3b8;">Выговоры: <b style="color:${m.warns > 0 ? '#f87171' : '#4ade80'}">${m.warns || 0}/3</b> ${m.warnReason ? '• ' + esc(m.warnReason) : ''} ${m.vkId ? '• VK: ' + esc(m.vkId) : ''}</div>
         </div>
         <div style="display:flex;gap:6px;">
           <button class="action-btn btn-gold" style="padding:6px 10px;font-size:12px;" onclick="changeWarn('${id}', ${m.warns || 0}, ${(m.warns || 0) + 1}, '${esc(m.nick)}', '${esc(m.vkId || '')}')">+ Выговор</button>
@@ -336,7 +484,7 @@
     `).join('');
   }
 
-   async function changeWarn(id, oldWarns, newWarns, nick, vkId) {
+  async function changeWarn(id, oldWarns, newWarns, nick, vkId) {
     if (newWarns > 3) return alert('Максимум 3 выговора! Пора увольнять сотрудника.');
     if (oldWarns === 0 && newWarns === 0) return;
 
@@ -368,7 +516,6 @@
 
     loadRoster();
   }
-
 
   async function fireMember(id, nick, vkId) {
     if (!confirm(`Уволить ${nick} из МДС?`)) return;
@@ -436,4 +583,3 @@
 </script>
 </body>
 </html>
-
