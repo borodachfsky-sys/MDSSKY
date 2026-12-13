@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор рапорта на форум | МДС</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background-color: #0b131e; color: #e2e8f0; line-height: 1.5; padding: 25px 20px 60px; }
+  .container { max-width: 1020px; margin: 0 auto; }
+
+  .header {
+    text-align: center; margin-bottom: 24px; padding: 22px;
+    background: linear-gradient(180deg, #112034 0%, #0d1726 100%);
+    border: 1px solid #1e314d; border-radius: 12px;
+  }
+  .badge {
+    display: inline-block; background: rgba(2, 132, 199, 0.15); color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .header h1 { font-size: 24px; color: #fff; margin-bottom: 6px; }
+  .header p { font-size: 13px; color: #94a3b8; }
+
+  .card {
+    background: #101c2c; border: 1px solid #1e314d; border-radius: 12px;
+    padding: 22px; margin-bottom: 18px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  }
+  .sec-title {
+    font-size: 14px; font-weight: 700; color: #38bdf8; text-transform: uppercase;
+    letter-spacing: 0.6px; margin-bottom: 16px; border-left: 3px solid #0284c7; padding-left: 10px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 700px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+  input, select {
+    background: #080f18; border: 1px solid #233857; color: #fff; padding: 11px 12px;
+    border-radius: 8px; font-size: 13px; outline: none; transition: 0.2s; width: 100%;
+  }
+  input:focus, select:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15); }
+
+  .work-row {
+    display: grid; grid-template-columns: 2fr 1.2fr auto 42px; gap: 10px;
+    background: #0c1522; border: 1px solid #1e314d; padding: 10px; border-radius: 8px;
+    margin-bottom: 10px; align-items: center;
+  }
+  @media (max-width: 750px) { .work-row { grid-template-columns: 1fr; } }
+
+  .btn {
+    background: #0284c7; color: #fff; border: none; padding: 11px 18px; border-radius: 8px;
+    cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s;
+  }
+  .btn:hover { background: #0369a1; }
+  .btn-add { background: #142236; border: 1px dashed #38bdf8; color: #38bdf8; width: 100%; margin-top: 4px; }
+  .btn-add:hover { background: #1a2d47; color: #fff; }
+  .btn-del { background: #7f1d1d; color: #fca5a5; padding: 10px 0; text-align: center; font-weight: 700; }
+  .btn-del:hover { background: #991b1b; color: #fff; }
+  .btn-gen { width: 100%; padding: 14px; font-size: 15px; background: linear-gradient(90deg, #0284c7, #0369a1); margin-top: 8px; }
+  .btn-gen:hover { background: linear-gradient(90deg, #0369a1, #075985); }
+
+  textarea {
+    width: 100%; height: 290px; background: #070d14; border: 1px solid #263c5e; color: #7dd3fc;
+    font-family: 'Consolas', monospace; font-size: 12px; padding: 14px; border-radius: 8px;
+    resize: vertical; outline: none; line-height: 1.5;
+  }
+  .copy-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="badge">Мобильно-дорожная служба ГАИ</div>
+    <h1>Генератор рапорта на повышение (Форум)</h1>
+    <p>Выберите звания — система сама подставит нужные задания, вам останется только вставить ссылки</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">1. Личные данные и звание</div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Фамилия (в именительном падеже)</label>
+        <input type="text" id="lastName" placeholder="Например: Бородач">
+      </div>
+      <div class="field">
+        <label>Имя (в именительном падеже)</label>
+        <input type="text" id="firstName" placeholder="Например: Данила">
+      </div>
+      <div class="field">
+        <label>Отчество (в именительном падеже)</label>
+        <input type="text" id="middleName" placeholder="Например: Евгеньевич">
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label>Должность в МДС</label>
+        <select id="role">
+          <option value="инспектор">Инспектор</option>
+          <option value="старший инспектор">Старший инспектор</option>
+          <option value="заместитель начальника">Заместитель начальника</option>
+          <option value="начальник">Начальник</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Текущее звание</label>
+        <select id="curRank" onchange="syncNextRank()">
+          <option value="прапорщик">Прапорщик [5]</option>
+          <option value="младший лейтенант">Младший лейтенант [6]</option>
+          <option value="лейтенант">Лейтенант [7]</option>
+          <option value="старший лейтенант">Старший лейтенант [8]</option>
+          <option value="капитан">Капитан [9]</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Повышение на звание (родительный падеж)</label>
+        <select id="nextRank" onchange="loadTasks()">
+          <option value="младшего лейтенанта">Младшего лейтенанта [6]</option>
+          <option value="лейтенанта">Лейтенанта [7]</option>
+          <option value="старшего лейтенанта">Старшего лейтенанта [8]</option>
+          <option value="капитана">Капитана [9]</option>
+          <option value="полковника">Полковника [12]</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Дата начала работы (дд.мм.20гг)</label>
+        <input type="text" id="dateFrom" placeholder="Например: 10.12.2026">
+      </div>
+      <div class="field">
+        <label>Дата окончания работы (дд.мм.20гг)</label>
+        <input type="text" id="dateTo" placeholder="Например: 13.12.2026">
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-title">2. Проделанная работа по критериям (максимум 2 замены, кроме эвакуации)</div>
+    <div id="workList"></div>
+    <button type="button" class="btn btn-add" onclick="addCustomWork()">+ Добавить дополнительный пункт</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">3. Ксерокопии документов и подпись</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Ссылка на ксерокопию паспорта (/pass)</label>
+        <input type="text" id="passLink" placeholder="https://...">
+      </div>
+      <div class="field">
+        <label>Ссылка на трудовую книгу (/mytk -> ГАИ)</label>
+        <input type="text" id="mytkLink" placeholder="https://...">
+      </div>
+      <div class="field">
+        <label>Дата подачи рапорта</label>
+        <input type="text" id="signDate" placeholder="Например: 13.12.2026">
+      </div>
+      <div class="field">
+        <label>Ваша подпись и оформление (можно выбрать несколько)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="signText" placeholder="Например: Borodach" style="flex:1;">
+          <label style="display:flex; align-items:center; gap:4px; background:#080f18; border:1px solid #233857; padding:9px 10px; border-radius:8px; cursor:pointer; font-size:13px; color:#fff;" title="Жирный">
+            <input type="checkbox" id="stB" style="width:14px; height:14px; cursor:pointer;"> <b>Ж</b>
+          </label>
+          <label style="display:flex; align-items:center; gap:4px; background:#080f18; border:1px solid #233857; padding:9px 10px; border-radius:8px; cursor:pointer; font-size:13px; color:#fff;" title="Курсив">
+            <input type="checkbox" id="stI" style="width:14px; height:14px; cursor:pointer;"> <i>К</i>
+          </label>
+          <label style="display:flex; align-items:center; gap:4px; background:#080f18; border:1px solid #233857; padding:9px 10px; border-radius:8px; cursor:pointer; font-size:13px; color:#fff;" title="Подчёркнутый">
+            <input type="checkbox" id="stU" style="width:14px; height:14px; cursor:pointer;"> <u>Ч</u>
+          </label>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-gen" onclick="generateCode()">Сформировать готовый BB-код для форума</button>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none;">
+    <div class="sec-title">Готовый BB-код и инструкция по отправке</div>
+    <textarea id="outputCode" readonly></textarea>
+    <div class="copy-bar">
+      <button type="button" class="btn" id="copyBtn" onclick="copyCode()">📋 Скопировать BB-код</button>
+     <a href="https://forum.amazing-online.com/threads/raporty-o-prodelannoi-rabote-inspektorov-mobil-no-dorozhnoi-sluzhby-gai-po-nizhegorodskoi-oblasti.1154029/" target="_blank" rel="noopener noreferrer" style="background:#16a34a; color:#ffffff; padding:11px 18px; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600; display:inline-block;">🌐 Перейти в тему рапортов на форуме</a>
+    </div>
+    <div style="margin-top:18px; padding-top:15px; border-top:1px solid #1e314d;">
+      <p style="font-size:13px; color:#fbbf24; font-weight:600; margin-bottom:10px;">⚠️ Инструкция: нажмите на кнопку [ ] (Переключение BB-кодов), вставьте скопированный текст через Ctrl+V и нажмите на [ ] второй раз, чтобы рапорт оформился в таблицу:</p>
+      <img src="help.png" alt="Подсказка куда нажимать" style="max-width:100%; border-radius:8px; border:1px solid #263c5e;">
+    </div>
+  </div>
+</div>
+
+<script>
+var CRITERIA = {
+  'младшего лейтенанта': [
+    'Проверка документов у водителей в количестве 25 единиц',
+    'Выписка административных штрафов в количестве 15 штук',
+    'Присутствие на тренировках в количестве 3 раз',
+    'Присутствие на лекциях в количестве 4 раз',
+    'Принудительная эвакуация транспортных средств в количестве 25 единиц',
+    'Нахождение на нестационарном посту на протяжении 30 минут',
+    'Выполнение поручения от руководства МДС',
+    'Патрулирование по всей Нижегородской области на протяжении 30 минут'
+  ],
+  'лейтенанта': [
+    'Проверка документов у водителей в количестве 30 единиц',
+    'Выписка административных штрафов в количестве 15 штук',
+    'Принудительная эвакуация транспортных средств в количестве 25 единиц',
+    'Патрулирование по всей Нижегородской области на протяжении 30 минут',
+    'Выполнение поручения от руководства МДС'
+  ],
+  'старшего лейтенанта': [
+    'Проверка документов у водителей в количестве 40 единиц',
+    'Выписка административных штрафов в количестве 25 штук',
+    'Принудительная эвакуация транспортных средств в количестве 35 единиц',
+    'Патрулирование по всей Нижегородской области на протяжении 70 минут'
+  ],
+  'капитана': [
+    'Проверка документов у водителей в количестве 50 единиц',
+    'Выписка административных штрафов в количестве 30 штук',
+    'Принудительная эвакуация транспортных средств в количестве 40 единиц',
+    'Патрулирование по всей Нижегородской области на протяжении 80 минут'
+  ],
+  'полковника': [
+    'Проделанная профессиональная работа на протяжении 7 дней'
+  ]
+};
+
+function capFirst(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function syncNextRank() {
+  var cur = document.getElementById('curRank').selectedIndex;
+  var nextSel = document.getElementById('nextRank');
+  if (cur < nextSel.options.length) {
+    nextSel.selectedIndex = cur;
+  }
+  loadTasks();
+}
+
+function loadTasks() {
+  var nextRank = document.getElementById('nextRank').value;
+  var tasks = CRITERIA[nextRank] || [];
+  var list = document.getElementById('workList');
+  list.innerHTML = '';
+  for (var i = 0; i < tasks.length; i++) {
+    addWorkRow(tasks[i], '');
+  }
+}
+
+function checkReplaceLimit(cb) {
+  var checked = document.querySelectorAll('.w-rep:checked');
+  if (checked.length > 2) {
+    cb.checked = false;
+    alert('По приказу руководства МДС разрешено заменять максимум 2 критерия за один рапорт!');
+  }
+}
+
+function addWorkRow(titleVal, linkVal) {
+  var list = document.getElementById('workList');
+  var div = document.createElement('div');
+  div.className = 'work-row';
+
+  var isEvac = titleVal.toLowerCase().indexOf('эвакуация') !== -1;
+  var repHtml = isEvac
+    ? '<span style="font-size:11px; color:#64748b; padding:0 6px; white-space:nowrap;">🚫 Без замены</span>'
+    : '<label style="display:flex; align-items:center; gap:5px; font-size:12px; color:#fbbf24; cursor:pointer; white-space:nowrap; padding:0 6px;"><input type="checkbox" class="w-rep" style="width:15px; height:15px; cursor:pointer;" onchange="checkReplaceLimit(this)"> Замена</label>';
+
+  div.innerHTML = '<input type="text" class="w-name" value="' + titleVal + '" placeholder="Наименование работы">' +
+                  '<input type="text" class="w-link" value="' + linkVal + '" placeholder="Ссылка на скриншоты">' +
+                  repHtml +
+                  '<button type="button" class="btn btn-del" onclick="removeWork(this)">✕</button>';
+  list.appendChild(div);
+}
+
+function addCustomWork() {
+  addWorkRow('', '');
+}
+
+function removeWork(btn) {
+  var rows = document.querySelectorAll('.work-row');
+  if (rows.length > 1) btn.parentElement.remove();
+}
+
+function generateCode() {
+  var lName = capFirst(document.getElementById('lastName').value.trim());
+  var fName = capFirst(document.getElementById('firstName').value.trim());
+  var mName = capFirst(document.getElementById('middleName').value.trim());
+  var fio = [lName, fName, mName].filter(Boolean).join(' ') || '*Фамилия Имя Отчество*';
+
+  var role = document.getElementById('role').value;
+  var curRank = document.getElementById('curRank').value;
+  var nextRank = document.getElementById('nextRank').value;
+  var dFrom = document.getElementById('dateFrom').value.trim() || '*дд.мм.20гг*';
+  var dTo = document.getElementById('dateTo').value.trim() || '*дд.мм.20гг*';
+  var passLink = document.getElementById('passLink').value.trim();
+  var mytkLink = document.getElementById('mytkLink').value.trim();
+  var signDate = document.getElementById('signDate').value.trim() || dTo;
+
+  var signOut = document.getElementById('signText').value.trim();
+  if (signOut) {
+    if (document.getElementById('stU').checked) signOut = '[U]' + signOut + '[/U]';
+    if (document.getElementById('stI').checked) signOut = '[I]' + signOut + '[/I]';
+    if (document.getElementById('stB').checked) signOut = '[B]' + signOut + '[/B]';
+  }
+
+  var rows = document.querySelectorAll('.work-row');
+  var workLines = [];
+  var idx = 1;
+  for (var i = 0; i < rows.length; i++) {
+    var wName = capFirst(rows[i].querySelector('.w-name').value.trim());
+    var wLink = rows[i].querySelector('.w-link').value.trim();
+    var repCb = rows[i].querySelector('.w-rep');
+    var isReplaced = repCb && repCb.checked;
+
+    if (wName || wLink) {
+      var titleOut = wName || 'Проделанная работа';
+      if (isReplaced) {
+        titleOut += ' (замена критерия)';
+      }
+      var linkOut = wLink ? '[URL=' + wLink + ']Документация[/URL]' : '*ссылка*';
+      workLines.push(idx + '. ' + titleOut + ': ' + linkOut);
+      idx++;
+    }
+  }
+
+  var passOut = passLink ? '[URL=' + passLink + ']Документация[/URL]' : '*ссылка*';
+  var mytkOut = mytkLink ? '[URL=' + mytkLink + ']Документация[/URL]' : '*ссылка*';
+
+  var bb = '[TABLE width="100%"]\n[TR]\n[td][RIGHT]Начальнику ГАИ по Нижегородской области\nГенерал-майору полиции\nАкинскому Герману Рустамовичу[/RIGHT]\n\n' +
+           '[CENTER][B]РАПОРТ[/B][/CENTER]\n\n' +
+           '[LEFT]Я, ' + role + ' МДС ГАИ по Нижегородской области, ' + curRank + ' полиции ' + fio + ', доношу до руководства управления в Вашем лице сведения о проделанной мною деятельности для повышения в специальном звании ' + nextRank + ' полиции.\n\n' +
+           'В период с ' + dFrom + ' по ' + dTo + ' г. мной была проделана следующая профессиональная деятельность:\n' +
+           workLines.join('\n') + '\n\n' +
+           'К своему рапорту прикладываю копии необходимых документов:\n' +
+           '1. Ксерокопия паспорта: ' + passOut + '\n' +
+           '2. Ксерокопия трудовой книги с историей работы в организации: ' + mytkOut + '[/LEFT]\n\n' +
+           '[RIGHT]Дата: ' + signDate + '\nПодпись: ' + signOut + '[/RIGHT][/td]\n[/TR]\n[/TABLE]';
+
+  document.getElementById('outputCode').value = bb;
+  document.getElementById('resultCard').style.display = 'block';
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function copyCode() {
+  var ta = document.getElementById('outputCode');
+  ta.focus();
+  ta.select();
+  document.execCommand('copy');
+  var btn = document.getElementById('copyBtn');
+  btn.innerText = '✅ Скопировано!';
+  btn.style.background = '#16a34a';
+  setTimeout(function() {
+    btn.innerText = '📋 Скопировать BB-код';
+    btn.style.background = '#0284c7';
+  }, 2000);
+}
+
+window.onload = loadTasks;
+</script>
+</body>
+</html>
+
