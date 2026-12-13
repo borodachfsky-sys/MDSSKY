@@ -311,15 +311,18 @@
 
     function sendOne(uid) {
       var cb = 'vk_' + uid + '_' + Math.floor(Math.random() * 1000000);
-      window.top[cb] = function(res) {
-        delete window.top[cb];
+      window[cb] = function(res) {
+        delete window[cb];
         if (sc.parentNode) sc.parentNode.removeChild(sc);
         done++;
         if (!res.response) errs.push(uid + ': ' + (res.error ? res.error.error_msg : 'ошибка'));
         if (done === list.length) {
-          btn.disabled = false; btn.innerText = 'Отправить отчет руководству';
+          btn.disabled = false; btn.innerText = 'Отправить рапорт руководству';
           if (errs.length === 0) {
-            al.className = 'msg-box ok'; al.innerText = '✅ Еженедельный отчет успешно отправлен руководству и замам!';
+            al.className = 'msg-box ok'; al.innerText = '✅ Рапорт успешно доставлен руководству отдела, его проверят в скором времени!';
+            document.getElementById('link1').value = '';
+            document.getElementById('link2').value = '';
+            document.getElementById('link3').value = '';
           } else {
             al.className = 'msg-box err'; al.innerText = '⚠️ Ошибка доставки: ' + errs.join('; ');
           }
