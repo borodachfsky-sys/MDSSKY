@@ -119,6 +119,7 @@
   <button class="tab-btn" id="b3" onclick="go('manual.html', 'staff', 'b3')">🔒 Полный мануал МДС</button>
   <button class="tab-btn" id="b4" onclick="go('mds.html', 'staff', 'b4')">🔒 Отчёт МДС (Основа)</button>
   <div class="divider"></div>
+  <button class="tab-btn" id="b8" onclick="openBuiltin('reg', 'b8')">📋 Регистрация</button>
   <button class="tab-btn" id="b6" onclick="openBuiltin('status', 'b6')">🔍 Вердикты</button>
   <button class="tab-btn admin-btn" id="b7" onclick="go('ADMIN_PANEL', 'admin', 'b7')">🔒 Руководство</button>
 </div>
@@ -136,6 +137,37 @@
     </div>
   </div>
 
+  <!-- Вкладка: Регистрация сотрудника -->
+  <div class="builtin-view" id="view-reg">
+    <div class="panel-wrap">
+      <div class="card">
+        <h4>Анкета сотрудника МДС (внесение в реестр)</h4>
+        <p style="font-size:12.5px; color:#94a3b8; margin-bottom:14px;">Заполните свои данные один раз, чтобы попасть в список состава отдела.</p>
+        <input type="text" class="inp-field" id="reg-nick" placeholder="Ваш игровой Nick_Name (например: Danila_Borodach)">
+        <select class="sel-field" id="reg-rank">
+          <option value="Рядовой / Сержант">Звание: Рядовой / Сержант (Стажёр)</option>
+          <option value="Старшина">Звание: Старшина</option>
+          <option value="Прапорщик">Звание: Прапорщик</option>
+          <option value="Младший лейтенант">Звание: Младший лейтенант</option>
+          <option value="Лейтенант">Звание: Лейтенант</option>
+          <option value="Старший лейтенант">Звание: Старший лейтенант</option>
+          <option value="Капитан">Звание: Капитан</option>
+          <option value="Майор">Звание: Майор</option>
+          <option value="Подполковник">Звание: Подполковник</option>
+        </select>
+        <select class="sel-field" id="reg-role">
+          <option value="Стажёр МДС">Должность: Стажёр МДС</option>
+          <option value="Инспектор МДС">Должность: Инспектор МДС</option>
+          <option value="Старший инспектор МДС">Должность: Старший инспектор МДС</option>
+          <option value="Заместитель МДС">Должность: Заместитель МДС</option>
+        </select>
+        <input type="text" class="inp-field" id="reg-vk" placeholder="Ваш ВК (@юз или ссылка, например: @borodachf)">
+        <button class="action-btn btn-ok" style="width:100%; padding:12px;" onclick="selfRegister()">✅ Отправить данные в реестр</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Вкладка: Вердикты -->
   <div class="builtin-view" id="view-status">
     <div class="panel-wrap">
       <div class="card">
@@ -148,6 +180,7 @@
     </div>
   </div>
 
+  <!-- Вкладка: Руководство -->
   <div class="builtin-view" id="view-admin">
     <div class="panel-wrap">
       <div class="card" style="padding: 14px;">
@@ -175,14 +208,14 @@
 
       <div id="admin-sub-roster" style="display:none;">
         <div class="card">
-          <h4>Добавить сотрудника в реестр МДС</h4>
+          <h4>Добавить сотрудника в реестр МДС вручную</h4>
           <div class="roster-grid">
             <input type="text" class="inp-field" id="m-nick" placeholder="Ник (Ivan_Ivanov)" autocomplete="off" style="margin:0;">
             <select class="sel-field" id="m-role" style="margin:0;">
               <option value="Стажёр МДС">Стажёр МДС</option>
               <option value="Инспектор МДС">Инспектор МДС</option>
               <option value="Старший инспектор МДС">Старший инспектор МДС</option>
-              <option value="Инструктор МДС">Инструктор МДС</option>
+              <option value="Заместитель МДС">Заместитель МДС</option>
             </select>
             <input type="text" class="inp-field" id="m-vk" placeholder="VK (@юз или ссылка)" autocomplete="off" style="margin:0;">
             <button class="action-btn" onclick="addMember()">+ Добавить</button>
@@ -209,9 +242,10 @@
   </div>
 </div>
 <script>
-  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb.firebaseio.com";
+  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb." + "firebaseio.com";
   const STAFF_PWD = "SKYMDS7564";
   const ADMIN_PWD = "MDS_LEADER2026";
+  const ROLES_ORDER = ["Стажёр МДС", "Инспектор МДС", "Старший инспектор МДС", "Заместитель МДС"];
 
   var staffOk = false, adminOk = false, lockMode = 'staff', nextTarget = '', adminFilter = 'pending';
 
@@ -234,6 +268,7 @@
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(btnId).classList.add('active');
     document.getElementById('lock').style.display = 'none';
+    document.getElementById('view-reg').style.display = 'none';
     document.getElementById('view-status').style.display = 'none';
     document.getElementById('view-admin').style.display = 'none';
     document.getElementById('frame').style.display = 'none';
@@ -264,9 +299,12 @@
     resetViews(btnId);
     document.getElementById('view-' + viewName).style.display = 'block';
     const saved = localStorage.getItem('mds_user_nick');
-    if (saved && !document.getElementById('search-nick').value) {
+    if (viewName === 'status' && saved && !document.getElementById('search-nick').value) {
       document.getElementById('search-nick').value = saved;
       checkMyReports();
+    }
+    if (viewName === 'reg' && saved && !document.getElementById('reg-nick').value) {
+      document.getElementById('reg-nick').value = saved;
     }
   }
 
@@ -396,6 +434,31 @@
     loadAdminReports();
   }
 
+  async function selfRegister() {
+    const nick = document.getElementById('reg-nick').value.trim();
+    const rank = document.getElementById('reg-rank').value;
+    const role = document.getElementById('reg-role').value;
+    const vkId = document.getElementById('reg-vk').value.trim();
+    if (!nick || !vkId) return alert('Укажите ваш игровой ник и ВК!');
+
+    const res = await fetch(`${FIREBASE_URL}/roster.json`);
+    const data = await res.json();
+    if (data && Object.values(data).some(m => m.nick && m.nick.toLowerCase() === nick.toLowerCase())) {
+      return alert('Вы уже зарегистрированы в списке состава!');
+    }
+
+    await fetch(`${FIREBASE_URL}/roster.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nick, rank, role, vkId, warns: 0, warnReason: '' })
+    });
+
+    localStorage.setItem('mds_user_nick', nick);
+    document.getElementById('reg-nick').value = '';
+    document.getElementById('reg-vk').value = '';
+    alert('✅ Анкета отправлена! Вы добавлены в список состава МДС.');
+  }
+
   async function checkMyReports() {
     const nick = document.getElementById('search-nick').value.trim();
     const list = document.getElementById('my-reports-list');
@@ -417,7 +480,7 @@
         const found = Object.values(memData).find(m => m.nick && m.nick.toLowerCase() === nick.toLowerCase());
         if (found) {
           memBox.innerHTML = `<div class="card" style="border-left:3px solid #38bdf8;">
-            <b>Карточка сотрудника:</b> ${esc(found.nick)} (${esc(found.role)})<br>
+            <b>Карточка сотрудника:</b> ${esc(found.nick)} (${esc(found.role)} ${found.rank ? '• ' + esc(found.rank) : ''})<br>
             <span style="font-size:13px;color:#94a3b8;">Активные выговоры: <b style="color:${found.warns > 0 ? '#f87171' : '#4ade80'}">${found.warns || 0} / 3</b> ${found.warnReason ? '(' + esc(found.warnReason) + ')' : ''}</span>
           </div>`;
         }
@@ -446,6 +509,12 @@
     } catch (e) { list.innerHTML = '<div class="card">Ошибка связи с базой.</div>'; }
   }
 
+  function formatMention(vkId, nick) {
+    let clean = String(vkId || '').trim().replace(/^https?:\/\/(vk\.com|vk\.ru)\//i, '').split('?')[0].replace(/^@/, '');
+    if (!clean) return nick;
+    return /^\d+$/.test(clean) ? `[id${clean}|${nick}]` : `@${clean}`;
+  }
+
   async function addMember() {
     const nick = document.getElementById('m-nick').value.trim();
     const role = document.getElementById('m-role').value;
@@ -455,7 +524,7 @@
     await fetch(`${FIREBASE_URL}/roster.json`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nick, role, vkId, warns: 0, warnReason: '' })
+      body: JSON.stringify({ nick, rank: '', role, vkId, warns: 0, warnReason: '' })
     });
     document.getElementById('m-nick').value = '';
     document.getElementById('m-vk').value = '';
@@ -472,16 +541,44 @@
     box.innerHTML = Object.entries(data).map(([id, m]) => `
       <div class="member-row">
         <div>
-          <b>${esc(m.nick)}</b> <span style="color:#38bdf8;font-size:12px;">(${esc(m.role)})</span>
+          <b>${esc(m.nick)}</b> <span style="color:#38bdf8;font-size:12px;">(${esc(m.role)} ${m.rank ? '• ' + esc(m.rank) : ''})</span>
           <div style="font-size:12px;color:#94a3b8;">Выговоры: <b style="color:${m.warns > 0 ? '#f87171' : '#4ade80'}">${m.warns || 0}/3</b> ${m.warnReason ? '• ' + esc(m.warnReason) : ''} ${m.vkId ? '• VK: ' + esc(m.vkId) : ''}</div>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button class="action-btn btn-gold" style="padding:6px 10px;font-size:12px;" onclick="changeWarn('${id}', ${m.warns || 0}, ${(m.warns || 0) + 1}, '${esc(m.nick)}', '${esc(m.vkId || '')}')">+ Выговор</button>
-          <button class="action-btn" style="padding:6px 10px;font-size:12px;" onclick="changeWarn('${id}', ${m.warns || 0}, ${Math.max(0, (m.warns || 0) - 1)}, '${esc(m.nick)}', '${esc(m.vkId || '')}')">- Снять</button>
-          <button class="action-btn btn-no" style="padding:6px 10px;font-size:12px;" onclick="fireMember('${id}', '${esc(m.nick)}', '${esc(m.vkId || '')}')">🚫 Уволить</button>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="action-btn btn-ok" style="padding:6px 9px;font-size:12px;" onclick="changeRole('${id}', '${esc(m.role)}', 1, '${esc(m.nick)}', '${esc(m.vkId || '')}')">⬆ Повысить</button>
+          <button class="action-btn" style="padding:6px 9px;font-size:12px;background:#475569;" onclick="changeRole('${id}', '${esc(m.role)}', -1, '${esc(m.nick)}', '${esc(m.vkId || '')}')">⬇ Понизить</button>
+          <button class="action-btn btn-gold" style="padding:6px 9px;font-size:12px;" onclick="changeWarn('${id}', ${m.warns || 0}, ${(m.warns || 0) + 1}, '${esc(m.nick)}', '${esc(m.vkId || '')}')">+ Выговор</button>
+          <button class="action-btn" style="padding:6px 9px;font-size:12px;" onclick="changeWarn('${id}', ${m.warns || 0}, ${Math.max(0, (m.warns || 0) - 1)}, '${esc(m.nick)}', '${esc(m.vkId || '')}')">- Снять</button>
+          <button class="action-btn btn-no" style="padding:6px 9px;font-size:12px;" onclick="fireMember('${id}', '${esc(m.nick)}', '${esc(m.vkId || '')}')">🚫 Уволить</button>
         </div>
       </div>
     `).join('');
+  }
+  async function changeRole(id, currentRole, dir, nick, vkId) {
+    let idx = ROLES_ORDER.indexOf(currentRole);
+    if (idx === -1) idx = 0;
+    const nextIdx = idx + dir;
+    if (nextIdx < 0 || nextIdx >= ROLES_ORDER.length) return alert('Дальше изменять должность некуда!');
+
+    const newRole = ROLES_ORDER[nextIdx];
+    const adminNick = document.getElementById('admin-nick').value;
+    await fetch(`${FIREBASE_URL}/roster/${id}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: newRole })
+    });
+
+    const mention = formatMention(vkId, nick);
+    const vkText = dir > 0
+      ? `🎖 Сотрудник ${mention} повышен в должности до «${newRole}»!\n🛡 Повысил: ${adminNick}`
+      : `📉 Сотрудник ${mention} понижен в должности до «${newRole}».\n🛡 Понизил: ${adminNick}`;
+
+    await fetch(`${FIREBASE_URL}/notify_queue.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: vkText })
+    });
+    loadRoster();
   }
 
   async function changeWarn(id, oldWarns, newWarns, nick, vkId) {
@@ -498,15 +595,10 @@
       body: JSON.stringify({ warns: newWarns, warnReason: reason })
     });
 
-    let cleanVk = String(vkId || '').trim().replace(/^https?:\/\/(vk\.com|vk\.ru)\//i, '').split('?')[0].replace(/^@/, '');
-    let mention = nick;
-    if (cleanVk) {
-      mention = /^\d+$/.test(cleanVk) ? `[id${cleanVk}|${nick}]` : `@${cleanVk}`;
-    }
-
+    const mention = formatMention(vkId, nick);
     const vkText = isAdding
-      ? `⚠️ Сотрудник ${mention} получил выговор (${newWarns}/3).\n📌 Причина: ${reason}\n🛡 Выдал: ${adminNick}`
-      : `✅ С сотрудника ${mention} снят выговор (теперь ${newWarns}/3).\n🛡 Снял: ${adminNick}`;
+      ? `/warn ${mention} ${reason} (${newWarns}/3) | Выдал: ${adminNick}`
+      : `✅ С сотрудника ${mention} снят выговор (теперь ${newWarns}/3). | Снял: ${adminNick}`;
 
     await fetch(`${FIREBASE_URL}/notify_queue.json`, {
       method: 'POST',
