@@ -145,8 +145,6 @@
         <p style="font-size:12.5px; color:#94a3b8; margin-bottom:14px;">Заполните свои данные один раз, чтобы попасть в список состава отдела.</p>
         <input type="text" class="inp-field" id="reg-nick" placeholder="Ваш игровой Nick_Name (например: Danila_Borodach)">
         <select class="sel-field" id="reg-rank">
-          <option value="Рядовой / Сержант">Звание: Рядовой / Сержант (Стажёр)</option>
-          <option value="Старшина">Звание: Старшина</option>
           <option value="Прапорщик">Звание: Прапорщик</option>
           <option value="Младший лейтенант">Звание: Младший лейтенант</option>
           <option value="Лейтенант">Звание: Лейтенант</option>
@@ -160,6 +158,7 @@
           <option value="Инспектор МДС">Должность: Инспектор МДС</option>
           <option value="Старший инспектор МДС">Должность: Старший инспектор МДС</option>
           <option value="Заместитель МДС">Должность: Заместитель МДС</option>
+         <option value="Начальник МДС">Должность: Начальник МДС</option>
         </select>
         <input type="text" class="inp-field" id="reg-vk" placeholder="Ваш ВК (@юз или ссылка, например: @borodachf)">
         <button class="action-btn btn-ok" style="width:100%; padding:12px;" onclick="selfRegister()">✅ Отправить данные в реестр</button>
@@ -453,6 +452,14 @@
       body: JSON.stringify({ nick, rank, role, vkId, warns: 0, warnReason: '' })
     });
 
+       const mention = formatMention(vkId, nick);
+    await fetch(`${FIREBASE_URL}/notify_queue.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: `/snick ${mention} ${role} | ${nick}` })
+    });
+
+
     localStorage.setItem('mds_user_nick', nick);
     document.getElementById('reg-nick').value = '';
     document.getElementById('reg-vk').value = '';
@@ -577,6 +584,11 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: vkText })
+    });
+       await fetch(`${FIREBASE_URL}/notify_queue.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: `/snick ${mention} ${newRole} | ${nick}` })
     });
     loadRoster();
   }
