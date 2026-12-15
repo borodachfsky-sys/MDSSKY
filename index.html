@@ -521,7 +521,6 @@
     if (!clean) return nick;
     return /^\d+$/.test(clean) ? `[id${clean}|${nick}]` : `@${clean}`;
   }
-
   async function addMember() {
     const nick = document.getElementById('m-nick').value.trim();
     const role = document.getElementById('m-role').value;
@@ -561,6 +560,7 @@
       </div>
     `).join('');
   }
+
   async function changeRole(id, currentRole, dir, nick, vkId) {
     let idx = ROLES_ORDER.indexOf(currentRole);
     if (idx === -1) idx = 0;
@@ -585,14 +585,15 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: vkText })
     });
-       await fetch(`${FIREBASE_URL}/notify_queue.json`, {
+
+    await fetch(`${FIREBASE_URL}/notify_queue.json`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: `/snick ${mention} ${newRole} | ${nick}` })
     });
+
     loadRoster();
   }
-
   async function changeWarn(id, oldWarns, newWarns, nick, vkId) {
     if (newWarns > 3) return alert('Максимум 3 выговора! Пора увольнять сотрудника.');
     if (oldWarns === 0 && newWarns === 0) return;
@@ -610,7 +611,7 @@
     const mention = formatMention(vkId, nick);
     const vkText = isAdding
       ? `/warn ${mention} ${reason} (${newWarns}/3) | Выдал: ${adminNick}`
-      : `✅ С сотрудника ${mention} снят выговор (теперь ${newWarns}/3). | Снял: ${adminNick}`;
+      : `/unwarn ${mention}`;
 
     await fetch(`${FIREBASE_URL}/notify_queue.json`, {
       method: 'POST',
