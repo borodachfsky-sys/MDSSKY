@@ -114,7 +114,7 @@
 
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-val" id="totPts">0 / 35</div>
+      <div class="stat-val" id="totPts">0 / 35 (макс. 130)</div>
       <div class="stat-lbl">Набрано баллов</div>
       <span class="stat-badge b-warn" id="badgePts">Нужно еще 35 б.</span>
     </div>
@@ -228,10 +228,16 @@
       if (task.id === 'evac') totalEvac += cnt;
     }
 
-    document.getElementById('totPts').innerText = totalPts + ' / 35';
+    var cappedPts = Math.min(totalPts, 130);
+    document.getElementById('totPts').innerText = totalPts + ' / 35 (макс. 130)';
     var bPts = document.getElementById('badgePts');
-    if (totalPts >= 35) { bPts.className = 'stat-badge b-ok'; bPts.innerText = 'Норма выполнена ✓'; }
-    else { bPts.className = 'stat-badge b-warn'; bPts.innerText = 'Нужно еще ' + (35 - totalPts) + ' б.'; }
+    if (totalPts >= 130) {
+      bPts.className = 'stat-badge b-ok'; bPts.innerText = 'Достигнут лимит 130 б. ✓';
+    } else if (totalPts >= 35) {
+      bPts.className = 'stat-badge b-ok'; bPts.innerText = 'Норма выполнена ✓';
+    } else {
+      bPts.className = 'stat-badge b-warn'; bPts.innerText = 'Нужно еще ' + (35 - totalPts) + ' б.';
+    }
 
     document.getElementById('totEvac').innerText = totalEvac + ' / 20';
     var bEv = document.getElementById('badgeEvac');
@@ -243,12 +249,12 @@
     var tip = document.getElementById('tipText');
 
     if (totalPts >= 50 && totalEvac >= 20) {
-      var prem = 250000 + (totalPts - 35) * 10000;
+      var prem = 150000 + (cappedPts - 35) * 5000;
       tBon.innerText = prem.toLocaleString('ru-RU') + ' ₽';
       bBon.className = 'stat-badge b-ok'; bBon.innerText = 'Норма + Переактив ✓';
-      tip.innerHTML = '<b>Отличный результат!</b> Вы закрыли норму и вышли на переактив (+' + (totalPts - 35) + ' б.). Руководство рассмотрит повышенную премию.';
+      tip.innerHTML = '<b>Отличный результат!</b> Вы закрыли норму и вышли на переактив (в зачёт идёт до 130 б.).';
     } else if (totalPts >= 35 && totalEvac >= 20) {
-      tBon.innerText = '250 000 ₽';
+      tBon.innerText = '150 000 ₽';
       bBon.className = 'stat-badge b-ok'; bBon.innerText = 'Базовая премия ✓';
       tip.innerHTML = '<b>Совет КПК:</b> Недельная норма полностью выполнена! Если наберете еще <b>' + (50 - totalPts) + ' б.</b>, откроется бонус за переактив.';
     } else {
@@ -353,16 +359,17 @@
       lines += (i + 1) + '. ' + task.name + ' — ' + cnt + ' шт. (' + sub + ' б.)\n📎 ' + url + '\n\n';
     }
 
+    var cappedPts = Math.min(totalPts, 130);
     var normStatus = (totalPts >= 35 && totalEvac >= 20) ? '✅ ВЫПОЛНЕНА' : '⚠️ НЕ ПОЛНОСТЬЮ';
     var text = '📊 ЕЖЕНЕДЕЛЬНЫЙ ОТЧЕТ МДС\n' +
                '👤 Сотрудник: ' + nick + '\n' +
                '🎖 Звание: ' + rank + ' | Должность: ' + role + '\n' +
                '📅 В отделе с: ' + jDate + '\n' +
-               '🏆 Итог: ' + totalPts + ' б. | Эвакуация: ' + totalEvac + ' авто\n' +
+               '🏆 Итог: ' + cappedPts + ' б. (всего ' + totalPts + ') | Эвакуация: ' + totalEvac + ' авто\n' +
                '📌 Норма (35 б. / 20 авто): ' + normStatus + '\n\n' +
                lines.trim();
 
-    return { nick: nick, rank: rank, role: role, totalPts: totalPts, totalEvac: totalEvac, text: text };
+    return { nick: nick, rank: rank, role: role, totalPts: cappedPts, totalEvac: totalEvac, text: text };
   }
 
   document.getElementById('btnAdd').onclick = function() { addRow(); };
