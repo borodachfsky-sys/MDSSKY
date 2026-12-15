@@ -61,7 +61,6 @@
     border-color: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
   }
   .seg-btn.all-btn { border-style: dashed; color: var(--accent); }
-  .seg-btn.all-btn:hover { background: var(--glow); }
 
   .stage-box {
     display: none; background: var(--card); border: 1px solid var(--border);
@@ -79,15 +78,23 @@
   }
   .stage-box input:focus { border-color: var(--accent); }
 
+  .actions-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .btn-main {
-    width: 100%; padding: 14px; margin-top: 8px;
+    flex: 1; padding: 14px;
     background: linear-gradient(90deg, var(--primary), var(--accent));
     color: #fff; border: none; border-radius: 9px;
-    font-size: 14.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+    font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
     cursor: pointer; transition: 0.2s; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+    text-align: center;
   }
   .btn-main:hover { filter: brightness(1.08); }
   .btn-main:disabled { background: #334155; box-shadow: none; color: #94a3b8; cursor: not-allowed; }
+  .btn-save {
+    padding: 14px 16px; background: var(--card); color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 9px;
+    font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap;
+  }
+  .btn-save:hover { background: rgba(16, 185, 129, 0.15); border-color: var(--green); }
 
   .msg-box { margin-top: 14px; padding: 11px; border-radius: 8px; font-size: 13px; text-align: center; display: none; font-weight: 600; }
   .msg-box.ok { display: block; background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid var(--green); }
@@ -143,14 +150,17 @@
     <input type="text" id="link3" placeholder="Ссылка на скриншоты (Fotora / Pixsafe / Postimages)">
   </div>
 
-  <button type="button" class="btn-main" id="btnSend">Отправить рапорт руководству</button>
+  <div class="actions-row">
+    <button type="button" class="btn-main" id="btnSend">Отправить рапорт руководству</button>
+    <button type="button" class="btn-save" id="btnSave">💾 Сохранить</button>
+  </div>
   <div class="msg-box" id="alert"></div>
 
   <div class="credits">Создатель: <span>Начальник МДС Danila_Borodach</span> • 13.12.2026</div>
 </div>
 <script>
 (function() {
-  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb.firebaseio.com";
+  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb." + "firebaseio.com";
   var active = { 1: true, 2: false, 3: false };
 
   function updateUI() {
@@ -177,7 +187,6 @@
     updateUI();
   };
 
-  // Автоподстановка ника из памяти
   var savedNick = localStorage.getItem('mds_user_nick');
   if (savedNick) document.getElementById('nick').value = savedNick;
 
@@ -187,14 +196,55 @@
     box.className = 'msg-box ' + (ok ? 'ok' : 'err');
   }
 
+  // Загрузка черновика для текущего Google-аккаунта МДС
+  async function loadDraft() {
+    var uid = localStorage.getItem('mds_uid');
+    if (!uid) return;
+    try {
+      var res = await fetch(FIREBASE_URL + '/drafts/' + uid + '/intern.json');
+      var d = await res.json();
+      if (d) {
+        if (d.nick) document.getElementById('nick').value = d.nick;
+        if (d.partner) document.getElementById('partner').value = d.partner;
+        if (d.link1) document.getElementById('link1').value = d.link1;
+        if (d.link2) document.getElementById('link2').value = d.link2;
+        if (d.link3) document.getElementById('link3').value = d.link3;
+        if (d.active) { active = d.active; updateUI(); }
+      }
+    } catch (e) {}
+  }
+  loadDraft();
+
+  // Кнопка Сохранить справа
+  document.getElementById('btnSave').onclick = async function() {
+    var uid = localStorage.getItem('mds_uid');
+    if (!uid) {
+      return showAlert('Чтобы сохранять черновики, войдите в Аккаунт МДС (кнопка Google в правом верхнем углу)!', false);
+    }
+    var draftData = {
+      nick: document.getElementById('nick').value.trim(),
+      partner: document.getElementById('partner').value.trim(),
+      link1: document.getElementById('link1').value.trim(),
+      link2: document.getElementById('link2').value.trim(),
+      link3: document.getElementById('link3').value.trim(),
+      active: active
+    };
+    try {
+      await fetch(FIREBASE_URL + '/drafts/' + uid + '/intern.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(draftData)
+      });
+      showAlert('💾 Черновик стажировки сохранён в ваш аккаунт МДС!', true);
+    } catch (e) {
+      showAlert('Ошибка сохранения черновика.', false);
+    }
+  };
+
   document.getElementById('btnSend').onclick = async function() {
     var nick = document.getElementById('nick').value.trim();
     var partner = document.getElementById('partner').value.trim() || '-';
-
-    if (!nick) {
-      showAlert('Укажите ваш игровой никнейм!', false);
-      return;
-    }
+    if (!nick) return showAlert('Укажите ваш игровой никнейм!', false);
 
     var selectedStages = [];
     var proofsLines = ['Инструктор / Напарник: ' + partner];
@@ -240,14 +290,18 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(reportData)
       });
-      if (!res.ok) throw new Error('Ошибка сети');
+      if (!res.ok) throw new Error();
+
+      // Очищаем черновик после успешной отправки
+      var uid = localStorage.getItem('mds_uid');
+      if (uid) await fetch(FIREBASE_URL + '/drafts/' + uid + '/intern.json', { method: 'DELETE' });
 
       document.getElementById('link1').value = '';
       document.getElementById('link2').value = '';
       document.getElementById('link3').value = '';
-      showAlert('Рапорт успешно отправлен! Статус можно проверить во вкладке «🔍 Вердикты».', true);
+      showAlert('✅ Рапорт успешно отправлен! Статус проверяйте во вкладке «🔍 Вердикты».', true);
     } catch (e) {
-      showAlert('Ошибка соединения с сервером. Проверьте интернет.', false);
+      showAlert('Ошибка соединения с сервером.', false);
     } finally {
       btn.disabled = false;
       btn.innerText = 'Отправить рапорт руководству';
