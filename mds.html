@@ -53,13 +53,17 @@
   .b-info { background: var(--glow); color: var(--accent); }
   .tip-box { background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.28); border-radius: 10px; padding: 11px 14px; margin-bottom: 14px; font-size: 12.5px; color: #e2e8f0; line-height: 1.45; display: flex; align-items: flex-start; gap: 10px; }
   .tip-icon { font-size: 16px; line-height: 1.2; }
-  .actions-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-  @media (max-width: 480px) { .actions-row { grid-template-columns: 1fr; } }
-  .btn-main { width: 100%; padding: 14px; background: linear-gradient(90deg, var(--primary), var(--accent)); color: #fff; border: none; border-radius: 9px; font-size: 14.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: 0.2s; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35); }
+
+  .actions-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+  @media (max-width: 540px) { .actions-row { grid-template-columns: 1fr; } }
+  .btn-copy { padding: 14px 14px; background: var(--card); color: var(--accent); border: 1px solid var(--border); border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+  .btn-copy:hover { border-color: var(--accent); background: var(--glow); }
+  .btn-main { width: 100%; padding: 14px; background: linear-gradient(90deg, var(--primary), var(--accent)); color: #fff; border: none; border-radius: 9px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: 0.2s; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35); text-align: center; }
   .btn-main:hover { filter: brightness(1.08); }
   .btn-main:disabled { background: #334155; box-shadow: none; color: #94a3b8; cursor: not-allowed; }
-  .btn-copy { padding: 14px 16px; background: var(--card); color: var(--accent); border: 1px solid var(--border); border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
-  .btn-copy:hover { border-color: var(--accent); background: var(--glow); }
+  .btn-save { padding: 14px 16px; background: var(--card); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 9px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+  .btn-save:hover { background: rgba(16, 185, 129, 0.15); border-color: var(--green); }
+
   .msg-box { margin-top: 14px; padding: 11px; border-radius: 8px; font-size: 13px; text-align: center; display: none; font-weight: 600; }
   .msg-box.ok { display: block; background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid var(--green); }
   .msg-box.err { display: block; background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid var(--red); }
@@ -96,8 +100,8 @@
       <select id="role">
         <option value="Инспектор МДС">Инспектор МДС</option>
         <option value="Старший инспектор МДС">Старший инспектор МДС</option>
-        <option value="Инструктор МДС">Инструктор МДС</option>
-        <option value="Зам. начальника МДС">Зам. начальника МДС</option>
+        <option value="Заместитель МДС">Заместитель МДС</option>
+        <option value="Начальник МДС">Начальник МДС</option>
       </select>
     </div>
   </div>
@@ -132,8 +136,9 @@
   </div>
 
   <div class="actions-row">
+    <button type="button" class="btn-copy" id="btnCopy" title="Скопировать текст">📋</button>
     <button type="button" class="btn-main" id="btnSend">Отправить рапорт руководству</button>
-    <button type="button" class="btn-copy" id="btnCopy">📋 Скопировать</button>
+    <button type="button" class="btn-save" id="btnSave">💾 Сохранить</button>
   </div>
   <div class="msg-box" id="alert"></div>
 
@@ -141,7 +146,7 @@
 </div>
 <script>
 (function() {
-  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb.firebaseio.com";
+  const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb." + "firebaseio.com";
 
   var TASKS = [
     { id: 'evac', name: 'Эвакуация ТС на штрафстоянку (1 авто)', pts: 1 },
@@ -155,9 +160,19 @@
   var rowId = 0;
 
   var savedNick = localStorage.getItem('mds_user_nick');
+  var savedRank = localStorage.getItem('mds_user_rank');
+  var savedRole = localStorage.getItem('mds_user_role');
   if (savedNick) document.getElementById('nick').value = savedNick;
+  if (savedRank) {
+    var rSel = document.getElementById('rank');
+    if ([...rSel.options].some(o => o.value === savedRank)) rSel.value = savedRank;
+  }
+  if (savedRole) {
+    var dSel = document.getElementById('role');
+    if ([...dSel.options].some(o => o.value === savedRole)) dSel.value = savedRole;
+  }
 
-  function addRow() {
+  function addRow(preset) {
     rowId++;
     var id = rowId;
     var div = document.createElement('div');
@@ -180,6 +195,12 @@
       '<input type="text" id="url_' + id + '" placeholder="Ссылка на доказательства (Imgur / Yapx / Postimages)">';
 
     document.getElementById('workList').appendChild(div);
+
+    if (preset) {
+      document.getElementById('sel_' + id).value = preset.tIdx || 0;
+      document.getElementById('cnt_' + id).value = preset.cnt || 1;
+      document.getElementById('url_' + id).value = preset.url || '';
+    }
 
     document.getElementById('sel_' + id).onchange = recalc;
     document.getElementById('cnt_' + id).oninput = recalc;
@@ -209,19 +230,13 @@
 
     document.getElementById('totPts').innerText = totalPts + ' / 35';
     var bPts = document.getElementById('badgePts');
-    if (totalPts >= 35) {
-      bPts.className = 'stat-badge b-ok'; bPts.innerText = 'Норма выполнена ✓';
-    } else {
-      bPts.className = 'stat-badge b-warn'; bPts.innerText = 'Нужно еще ' + (35 - totalPts) + ' б.';
-    }
+    if (totalPts >= 35) { bPts.className = 'stat-badge b-ok'; bPts.innerText = 'Норма выполнена ✓'; }
+    else { bPts.className = 'stat-badge b-warn'; bPts.innerText = 'Нужно еще ' + (35 - totalPts) + ' б.'; }
 
     document.getElementById('totEvac').innerText = totalEvac + ' / 20';
     var bEv = document.getElementById('badgeEvac');
-    if (totalEvac >= 20) {
-      bEv.className = 'stat-badge b-ok'; bEv.innerText = 'Минимум выполнен ✓';
-    } else {
-      bEv.className = 'stat-badge b-warn'; bEv.innerText = 'Нужно еще ' + (20 - totalEvac) + ' авто';
-    }
+    if (totalEvac >= 20) { bEv.className = 'stat-badge b-ok'; bEv.innerText = 'Минимум выполнен ✓'; }
+    else { bEv.className = 'stat-badge b-warn'; bEv.innerText = 'Нужно еще ' + (20 - totalEvac) + ' авто'; }
 
     var tBon = document.getElementById('totBonus');
     var bBon = document.getElementById('badgeBonus');
@@ -242,6 +257,68 @@
       tip.innerHTML = '<b>Подсказка КПК:</b> До закрытия нормы осталось <b>' + Math.max(0, 35 - totalPts) + ' б.</b> и <b>' + Math.max(0, 20 - totalEvac) + ' эвакуаций</b>. Проверьте, чтобы на скринах был виден /time!';
     }
   }
+
+  async function loadWeeklyDraft() {
+    var uid = localStorage.getItem('mds_uid');
+    if (!uid) { addRow(); return; }
+    try {
+      var res = await fetch(FIREBASE_URL + '/drafts/' + uid + '/weekly.json');
+      var d = await res.json();
+      if (d) {
+        if (d.nick) document.getElementById('nick').value = d.nick;
+        if (d.joinDate) document.getElementById('joinDate').value = d.joinDate;
+        if (d.rank) document.getElementById('rank').value = d.rank;
+        if (d.role) document.getElementById('role').value = d.role;
+        if (d.rows && d.rows.length) {
+          d.rows.forEach(r => addRow(r));
+          return;
+        }
+      }
+    } catch (e) {}
+    addRow();
+  }
+  loadWeeklyDraft();
+  document.getElementById('btnSave').onclick = async function() {
+    var uid = localStorage.getItem('mds_uid');
+    var al = document.getElementById('alert');
+    if (!uid) {
+      al.className = 'msg-box err';
+      al.innerText = '❌ Войдите в Аккаунт МДС (кнопка Google в правом верхнем углу), чтобы сохранять черновики!';
+      return;
+    }
+
+    var items = document.querySelectorAll('.work-item');
+    var rowsData = [];
+    for (var i = 0; i < items.length; i++) {
+      var id = items[i].id.replace('row_', '');
+      rowsData.push({
+        tIdx: parseInt(document.getElementById('sel_' + id).value, 10),
+        cnt: parseInt(document.getElementById('cnt_' + id).value, 10) || 1,
+        url: document.getElementById('url_' + id).value.trim()
+      });
+    }
+
+    var draft = {
+      nick: document.getElementById('nick').value.trim(),
+      joinDate: document.getElementById('joinDate').value.trim(),
+      rank: document.getElementById('rank').value,
+      role: document.getElementById('role').value,
+      rows: rowsData
+    };
+
+    try {
+      await fetch(FIREBASE_URL + '/drafts/' + uid + '/weekly.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(draft)
+      });
+      al.className = 'msg-box ok';
+      al.innerText = '💾 Черновик еженедельного отчёта сохранён в ваш Аккаунт МДС!';
+    } catch (e) {
+      al.className = 'msg-box err';
+      al.innerText = '⚠️ Ошибка сохранения черновика.';
+    }
+  };
 
   function buildReport() {
     var nick = document.getElementById('nick').value.trim();
@@ -288,8 +365,7 @@
     return { nick: nick, rank: rank, role: role, totalPts: totalPts, totalEvac: totalEvac, text: text };
   }
 
-  document.getElementById('btnAdd').onclick = addRow;
-  addRow();
+  document.getElementById('btnAdd').onclick = function() { addRow(); };
 
   document.getElementById('btnCopy').onclick = function() {
     var rep = buildReport();
@@ -308,10 +384,7 @@
 
     var al = document.getElementById('alert');
     var btn = document.getElementById('btnSend');
-    btn.disabled = true;
-    btn.innerText = 'Отправка руководству...';
-    al.className = 'msg-box';
-
+    btn.disabled = true; btn.innerText = 'Отправка руководству...'; al.className = 'msg-box';
     localStorage.setItem('mds_user_nick', rep.nick);
 
     var reportData = {
@@ -331,7 +404,10 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(reportData)
       });
-      if (!res.ok) throw new Error('Ошибка сети');
+      if (!res.ok) throw new Error();
+
+      var uid = localStorage.getItem('mds_uid');
+      if (uid) await fetch(FIREBASE_URL + '/drafts/' + uid + '/weekly.json', { method: 'DELETE' });
 
       document.getElementById('workList').innerHTML = '';
       rowId = 0;
@@ -340,7 +416,7 @@
       al.innerText = '✅ Еженедельный рапорт доставлен руководству! Проверяйте вердикт во вкладке «🔍 Вердикты».';
     } catch (e) {
       al.className = 'msg-box err';
-      al.innerText = '⚠️ Ошибка соединения с базой данных. Проверьте интернет.';
+      al.innerText = '⚠️ Ошибка соединения с базой данных.';
     } finally {
       btn.disabled = false;
       btn.innerText = 'Отправить рапорт руководству';
