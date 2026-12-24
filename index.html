@@ -1,343 +1,16 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<title>Система МДС | Amazing SKY</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-  body, html { width: 100%; height: 100%; background: #0b131e; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
-
-  .news-banner {
-    background: linear-gradient(90deg, #0369a1, #0284c7);
-    color: #fff; padding: 7px 16px; font-size: 13px; font-weight: 600;
-    text-align: center; display: none; border-bottom: 1px solid #38bdf8; flex-shrink: 0;
-  }
-
-  .topbar {
-    height: 54px; background: #101b2b; border-bottom: 1px solid #1e314d;
-    display: flex; align-items: center; padding: 0 14px; gap: 7px; flex-shrink: 0; overflow-x: auto;
-  }
-  .logo { font-weight: 700; color: #38bdf8; margin-right: 8px; letter-spacing: 0.5px; white-space: nowrap; }
-  .divider { width: 1px; height: 24px; background: #263c5e; margin: 0 3px; flex-shrink: 0; }
-
-  .tab-btn {
-    background: #17253b; color: #cbd5e1; border: 1px solid #263c5e;
-    padding: 7px 11px; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 600; transition: 0.2s; white-space: nowrap;
-  }
-  .tab-btn:hover { background: #1e3250; color: #fff; }
-  .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
-  .tab-btn.admin-btn { border-color: #eab308; color: #fde047; }
-  .tab-btn.admin-btn.active { background: #ca8a04; color: #fff; border-color: #fde047; }
-
-  .acc-box { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding-left: 10px; }
-  .btn-google {
-    background: linear-gradient(135deg, #fff, #e2e8f0); color: #0f172a; border: none; padding: 6px 13px; border-radius: 20px;
-    font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-  }
-  .btn-google:hover { filter: brightness(1.05); }
-  .user-pill {
-    display: none; align-items: center; gap: 8px; background: #17253b; border: 1px solid #38bdf8;
-    padding: 4px 12px 4px 5px; border-radius: 20px; cursor: pointer; transition: 0.2s;
-  }
-  .user-pill:hover { background: #1e3250; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
-  .user-ava { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid #38bdf8; }
-  .user-meta { display: flex; flex-direction: column; text-align: left; }
-  .user-name { font-size: 12px; font-weight: 700; color: #f8fafc; max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.1; }
-  .user-sub { font-size: 10px; color: #38bdf8; font-weight: 600; }
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(6, 10, 18, 0.85); backdrop-filter: blur(4px);
-    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
-  }
-  .profile-card {
-    width: 100%; max-width: 420px; background: #132033; border: 1px solid #263c5e;
-    border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-  }
-  .prof-banner {
-    height: 76px; background: linear-gradient(135deg, #0284c7, #3b82f6, #1d4ed8);
-    position: relative; display: flex; justify-content: flex-end; padding: 10px;
-  }
-  .prof-close {
-    background: rgba(0,0,0,0.4); border: none; color: #fff; width: 28px; height: 28px;
-    border-radius: 50%; cursor: pointer; font-weight: 700; font-size: 14px;
-  }
-  .prof-ava-wrap { padding: 0 20px; margin-top: -36px; display: flex; align-items: flex-end; justify-content: space-between; }
-  .prof-ava { width: 72px; height: 72px; border-radius: 50%; border: 3px solid #132033; background: #0b131e; object-fit: cover; }
-  .prof-tag { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
-  .prof-body { padding: 16px 20px 20px; }
-  .prof-lbl { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; margin-top: 10px; }
-
-  .content { flex: 1; width: 100%; position: relative; overflow: hidden; }
-  iframe { width: 100%; height: 100%; border: none; display: block; }
-
-  .lock-screen, .builtin-view { position: absolute; inset: 0; background: #0b131e; display: none; z-index: 10; }
-  .lock-screen { align-items: center; justify-content: center; flex-direction: column; }
-  .lock-box {
-    background: #132033; border: 1px solid #253b5c; padding: 30px; border-radius: 12px;
-    text-align: center; width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-  }
-  .lock-box h3 { margin-bottom: 8px; color: #38bdf8; font-size: 18px; }
-  .lock-box p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.4; }
-  .lock-box input {
-    width: 100%; padding: 11px; border-radius: 6px; border: 1px solid #334155;
-    background: #0b131e; color: #fff; font-size: 16px; text-align: center; margin-bottom: 12px; outline: none;
-  }
-  .lock-box button {
-    width: 100%; padding: 11px; background: #0284c7; color: #fff; border: none;
-    border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;
-  }
-  .error-msg { color: #f87171; font-size: 13px; margin-top: 10px; display: none; }
-
-  .builtin-view { overflow-y: auto; padding: 20px 16px; }
-  .panel-wrap { max-width: 780px; margin: 0 auto; }
-  .card { background: #132033; border: 1px solid #253b5c; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
-  .card h4 { color: #38bdf8; margin-bottom: 10px; font-size: 15px; }
-  .inp-field, .txt-field, .sel-field {
-    width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #263c5e;
-    background: #0b131e; color: #fff; font-size: 13.5px; outline: none; margin-bottom: 8px;
-  }
-  .inp-field:focus, .txt-field:focus, .sel-field:focus { border-color: #38bdf8; }
-  .txt-field { min-height: 70px; resize: vertical; }
-  .action-btn {
-    padding: 9px 14px; border-radius: 6px; border: none; background: #0284c7;
-    color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s;
-  }
-  .action-btn:hover { background: #0369a1; }
-  .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .btn-ok { background: #16a34a; flex: 1; }
-  .btn-no { background: #dc2626; flex: 1; }
-  .btn-gold { background: #d97706; flex: 1; }
-  .btn-close-rep { background: #475569; flex: 1; border: 1px solid #64748b; }
-
-  .admin-nav { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .sub-tab { background: #17253b; color: #cbd5e1; border: 1px solid #263c5e; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .sub-tab.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
-  .tpl-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
-  .tpl-chip { background: #1e293b; border: 1px solid #334155; color: #94a3b8; font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer; }
-  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-  .stat-box { background: #0b131e; border: 1px solid #263c5e; border-radius: 8px; padding: 12px; text-align: center; }
-  .stat-box b { display: block; font-size: 20px; color: #38bdf8; margin-top: 4px; }
-  .stat-box span { font-size: 12px; color: #94a3b8; }
-  .badge { padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; margin-left: 5px; }
-  .b-wait { background: rgba(234, 179, 8, 0.2); color: #fde047; }
-  .b-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-  .b-no { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-  .b-paid { background: rgba(245, 158, 11, 0.25); color: #fbbf24; }
-  .b-locked { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-  .rep-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
-  .rep-meta { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
-  .rep-text { background: #0b131e; padding: 10px; border-radius: 6px; font-size: 13px; line-height: 1.5; border: 1px solid #1e314d; word-break: break-word; }
-  .verdict-note { margin-top: 10px; padding: 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; font-size: 13px; }
-  .closed-banner { margin-top: 10px; padding: 8px; border-radius: 6px; background: rgba(148, 163, 184, 0.1); border: 1px dashed #475569; color: #94a3b8; font-size: 12px; text-align: center; }
-  .roster-grid { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr auto; gap: 8px; margin-bottom: 10px; }
-  .member-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #0b131e; border: 1px solid #1e314d; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
-</style>
-</head>
-<body>
-
-<div class="news-banner" id="global-news"></div>
-
-<div class="topbar">
-  <div class="logo">МДС | SKY</div>
-  <button class="tab-btn active" id="b1" onclick="go('manyal_s.html', 'none', 'b1')">📘 Мануал</button>
-  <button class="tab-btn" id="b2" onclick="go('mds_s.html', 'none', 'b2')">📝 Стажёр</button>
-  <button class="tab-btn" id="b5" onclick="go('raport.html', 'none', 'b5')">📄 Рапорт</button>
-  <div class="divider"></div>
-  <button class="tab-btn" id="b3" onclick="go('manual.html', 'staff', 'b3')">🔒 Мануал МДС</button>
-  <button class="tab-btn" id="b4" onclick="go('mds.html', 'staff', 'b4')">🔒 Отчёт МДС</button>
-  <div class="divider"></div>
-  <button class="tab-btn" id="b8" onclick="openBuiltin('reg', 'b8')">📋 Регистрация</button>
-  <button class="tab-btn" id="b6" onclick="openBuiltin('status', 'b6')">🔍 Вердикты</button>
-  <button class="tab-btn admin-btn" id="b7" onclick="go('ADMIN_PANEL', 'admin', 'b7')">🔒 Руководство</button>
-
-  <div class="acc-box">
-    <button class="btn-google" id="btn-login-google" onclick="googleLogin()">G Войти в аккаунт МДС</button>
-    <div class="user-pill" id="user-pill" onclick="openProfileModal()" title="Настроить профиль МДС">
-      <img class="user-ava" id="user-ava" src="" alt="">
-      <div class="user-meta">
-        <span class="user-name" id="user-name">Профиль МДС</span>
-        <span class="user-sub" id="user-sub">Настроить ✎</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="profile-modal">
-  <div class="profile-card">
-    <div class="prof-banner" id="prof-banner">
-      <button class="prof-close" onclick="closeProfileModal()">✕</button>
-    </div>
-    <div class="prof-ava-wrap">
-      <img class="prof-ava" id="prof-modal-ava" src="" alt="">
-      <span class="prof-tag" id="prof-modal-email">Аккаунт МДС</span>
-    </div>
-    <div class="prof-body">
-      <label class="prof-lbl">Игровой Nick_Name</label>
-      <input type="text" class="inp-field" id="prof-nick" placeholder="Danila_Borodach">
-
-      <label class="prof-lbl">Специальное звание</label>
-      <select class="sel-field" id="prof-rank">
-        <option value="Рядовой / Сержант">Рядовой / Сержант (Стажёр)</option>
-        <option value="Старшина">Старшина</option>
-        <option value="Прапорщик">Прапорщик</option>
-        <option value="Младший лейтенант">Младший лейтенант</option>
-        <option value="Лейтенант">Лейтенант</option>
-        <option value="Старший лейтенант">Старший лейтенант</option>
-        <option value="Капитан">Капитан</option>
-        <option value="Майор">Майор</option>
-        <option value="Подполковник">Подполковник</option>
-      </select>
-
-      <label class="prof-lbl">Должность в МДС</label>
-      <select class="sel-field" id="prof-role">
-        <option value="Стажёр МДС">Стажёр МДС</option>
-        <option value="Инспектор МДС">Инспектор МДС</option>
-        <option value="Старший инспектор МДС">Старший инспектор МДС</option>
-        <option value="Заместитель МДС">Заместитель МДС</option>
-        <option value="Начальник МДС">Начальник МДС</option>
-      </select>
-
-      <label class="prof-lbl">ВКонтакте (@юз или ссылка)</label>
-      <input type="text" class="inp-field" id="prof-vk" placeholder="@borodachf">
-
-      <label class="prof-lbl">Стиль шапки профиля</label>
-      <select class="sel-field" id="prof-theme" onchange="applyBannerTheme(this.value)">
-        <option value="blue">Синий неон (ДПС)</option>
-        <option value="gold">Золотой (Руководство)</option>
-        <option value="emerald">Изумрудный (Ночной патруль)</option>
-        <option value="crimson">Красный (Спецбат)</option>
-      </select>
-
-      <div class="btn-row" style="margin-top:12px;">
-        <button class="action-btn btn-ok" onclick="saveUserProfile()">💾 Сохранить профиль</button>
-        <button class="action-btn btn-no" style="flex:0.4;" onclick="googleLogout()">Выйти</button>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="content">
-  <iframe id="frame" src="manyal_s.html"></iframe>
-
-  <div class="lock-screen" id="lock">
-    <div class="lock-box">
-      <h3 id="lock-title">Доступ для основного состава</h3>
-      <p id="lock-desc">Введите пароль основного состава МДС</p>
-      <input type="password" id="pwd" placeholder="Пароль..." onkeydown="if(event.key==='Enter') unlock()">
-      <button onclick="unlock()">Войти</button>
-      <div class="error-msg" id="err">Неверный пароль!</div>
-    </div>
-  </div>
-
-  <div class="builtin-view" id="view-reg">
-    <div class="panel-wrap">
-      <div class="card">
-        <h4>Анкета сотрудника МДС (внесение в реестр)</h4>
-        <p style="font-size:12.5px; color:#94a3b8; margin-bottom:14px;">Заполните данные один раз для реестра и смены ника в беседе ВК.</p>
-        <input type="text" class="inp-field" id="reg-nick" placeholder="Ваш игровой Nick_Name (например: Danila_Borodach)">
-        <input type="text" class="inp-field" id="reg-date" placeholder="Дата принятия в МДС (например: 24.12.2026)">
-        <select class="sel-field" id="reg-rank">
-          <option value="Рядовой / Сержант">Звание: Рядовой / Сержант (Стажёр)</option>
-          <option value="Старшина">Звание: Старшина</option>
-          <option value="Прапорщик">Звание: Прапорщик</option>
-          <option value="Младший лейтенант">Звание: Младший лейтенант</option>
-          <option value="Лейтенант">Звание: Лейтенант</option>
-          <option value="Старший лейтенант">Звание: Старший лейтенант</option>
-          <option value="Капитан">Звание: Капитан</option>
-          <option value="Майор">Звание: Майор</option>
-          <option value="Подполковник">Звание: Подполковник</option>
-        </select>
-        <select class="sel-field" id="reg-role">
-          <option value="Стажёр МДС">Должность: Стажёр МДС</option>
-          <option value="Инспектор МДС">Должность: Инспектор МДС</option>
-          <option value="Старший инспектор МДС">Должность: Старший инспектор МДС</option>
-          <option value="Заместитель МДС">Должность: Заместитель МДС</option>
-        </select>
-        <input type="text" class="inp-field" id="reg-vk" placeholder="Ваш ВК (@юз или ссылка, например: @borodachf)">
-        <button class="action-btn btn-ok" style="width:100%; padding:12px;" onclick="selfRegister()">✅ Отправить данные в реестр</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="builtin-view" id="view-status">
-    <div class="panel-wrap">
-      <div class="card">
-        <h4>Личный кабинет сотрудника МДС</h4>
-        <input type="text" class="inp-field" id="search-nick" placeholder="Введите ваш игровой ник (например: Danila_Borodach)">
-        <button class="action-btn" onclick="checkMyReports()">Проверить статус и выговоры</button>
-      </div>
-      <div id="my-member-info"></div>
-      <div id="my-reports-list"></div>
-    </div>
-  </div>
-
-  <div class="builtin-view" id="view-admin">
-    <div class="panel-wrap">
-      <div class="card" style="padding: 14px;">
-        <h4 style="margin-bottom:8px;">Проверяющий от лица руководства МДС</h4>
-        <select class="sel-field" id="admin-nick" style="margin-bottom:0;" onchange="localStorage.setItem('mds_admin_nick', this.value)">
-          <option value="Начальник МДС | Danila_Borodach">Начальник МДС | Danila_Borodach</option>
-          <option value="Первый заместитель МДС | Mitya_Dinasty">Первый заместитель МДС | Mitya_Dinasty</option>
-          <option value="Второй заместитель МДС | Sergei_Maslov">Второй заместитель МДС | Sergei_Maslov</option>
-        </select>
-      </div>
-      <div class="admin-nav">
-        <button class="sub-tab active" id="st-reports" onclick="switchAdminSub('reports')">📋 Проверка отчётов</button>
-        <button class="sub-tab" id="st-roster" onclick="switchAdminSub('roster')">👥 Состав и выговоры</button>
-        <button class="sub-tab" id="st-stats" onclick="switchAdminSub('stats')">📊 Статистика замов и Объявление</button>
-      </div>
-      <div id="admin-sub-reports">
-        <div class="admin-nav" style="margin-bottom:10px;">
-          <button class="sub-tab active" id="flt-pending" onclick="setAdminFilter('pending')">⏳ Ожидают проверки</button>
-          <button class="sub-tab" id="flt-all" onclick="setAdminFilter('all')">📂 Все отчёты</button>
-        </div>
-        <div id="admin-reports-list"></div>
-      </div>
-      <div id="admin-sub-roster" style="display:none;">
-        <div class="card">
-          <h4>Добавить сотрудника в реестр МДС вручную</h4>
-          <div class="roster-grid">
-            <input type="text" class="inp-field" id="m-nick" placeholder="Ник (Ivan_Ivanov)" autocomplete="off" style="margin:0;">
-            <select class="sel-field" id="m-role" style="margin:0;">
-              <option value="Стажёр МДС">Стажёр МДС</option>
-              <option value="Инспектор МДС">Инспектор МДС</option>
-              <option value="Старший инспектор МДС">Старший инспектор МДС</option>
-              <option value="Заместитель МДС">Заместитель МДС</option>
-            </select>
-            <input type="text" class="inp-field" id="m-vk" placeholder="VK (@юз или ссылка)" autocomplete="off" style="margin:0;">
-            <button class="action-btn" onclick="addMember()">+ Добавить</button>
-          </div>
-        </div>
-        <div id="roster-list"></div>
-      </div>
-      <div id="admin-sub-stats" style="display:none;">
-        <div class="card">
-          <h4>Статистика проверенных отчётов руководством</h4>
-          <div class="stats-row" id="admin-stats-boxes"></div>
-        </div>
-        <div class="card">
-          <h4>Объявление дня (видит весь состав сверху экрана)</h4>
-          <input type="text" class="inp-field" id="news-input" placeholder="Например: Сегодня в 19:00 общий строй на парковке ДПС!">
-          <div class="btn-row">
-            <button class="action-btn btn-ok" onclick="saveNews()">📢 Опубликовать объявление</button>
-            <button class="action-btn btn-no" onclick="clearNews()">🗑 Убрать объявление</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 <script>
   const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb." + "firebaseio.com";
   var currentUser = null;
 
   const THEMES = {
     blue: "linear-gradient(135deg, #0284c7, #3b82f6, #1d4ed8)",
-    gold: "linear-gradient(135deg, #b45309, #eab308, #d97706)",
+    gold: "linear-gradient(135deg, #a16207, #eab308, #ca8a04)",
     emerald: "linear-gradient(135deg, #065f46, #10b981, #047857)",
     crimson: "linear-gradient(135deg, #991b1b, #ef4444, #b91c1c)"
   };
 
   function applyBannerTheme(key) {
-    document.getElementById('prof-banner').style.background = THEMES[key] || THEMES.blue;
+    document.getElementById('prof-banner').style.background = THEMES[key] || THEMES.gold;
   }
 
   function loadSdk(src) {
@@ -367,7 +40,7 @@
       if (user) {
         btnIn.style.display = 'none';
         pill.style.display = 'flex';
-        const avaHost = "https://ui-avatars." + "com/api/?background=0284c7&color=fff&name=";
+        const avaHost = "https://ui-avatars." + "com/api/?background=eab308&color=09090b&name=";
         const avaUrl = user.photoURL || (avaHost + encodeURIComponent(user.displayName || 'MDS'));
         document.getElementById('user-ava').src = avaUrl;
         document.getElementById('prof-modal-ava').src = avaUrl;
@@ -394,7 +67,7 @@
         localStorage.removeItem('mds_uid');
       }
       const fr = document.getElementById('frame');
-      if (fr.style.display !== 'none') fr.src = fr.src;
+      if (fr && fr.style.display !== 'none') fr.src = fr.src;
     });
   }
   initFirebaseAuth();
@@ -417,7 +90,7 @@
     document.getElementById('prof-rank').value = prof.rank || 'Прапорщик';
     document.getElementById('prof-role').value = prof.role || 'Инспектор МДС';
     document.getElementById('prof-vk').value = prof.vk || '';
-    const th = prof.theme || 'blue';
+    const th = prof.theme || 'gold';
     document.getElementById('prof-theme').value = th;
     applyBannerTheme(th);
   }
@@ -447,7 +120,7 @@
     closeProfileModal();
     alert('✅ Профиль МДС сохранён!');
     const fr = document.getElementById('frame');
-    if (fr.style.display !== 'none') fr.src = fr.src;
+    if (fr && fr.style.display !== 'none') fr.src = fr.src;
   }
   const STAFF_PWD = "SKYMDS7564";
   const ADMIN_PWD = "MDS_LEADER2026";
@@ -630,7 +303,8 @@
 
   async function selfRegister() {
     const nick = document.getElementById('reg-nick').value.trim();
-    const joinDate = document.getElementById('reg-date').value.trim() || new Date().toLocaleDateString('ru-RU');
+    const joinDateEl = document.getElementById('reg-date');
+    const joinDate = (joinDateEl ? joinDateEl.value.trim() : '') || new Date().toLocaleDateString('ru-RU');
     const rank = document.getElementById('reg-rank').value;
     const role = document.getElementById('reg-role').value;
     const vkId = document.getElementById('reg-vk').value.trim();
@@ -657,28 +331,9 @@
 
     localStorage.setItem('mds_user_nick', nick);
     document.getElementById('reg-nick').value = '';
-    document.getElementById('reg-date').value = '';
+    if (joinDateEl) joinDateEl.value = '';
     document.getElementById('reg-vk').value = '';
     alert('✅ Анкета отправлена! Ник в чате стажёров обновится автоматически.');
-  }
-
-
-    await fetch(`${FIREBASE_URL}/roster.json`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nick, rank, role, vkId, warns: 0, warnReason: '' })
-    });
-
-    await fetch(`${FIREBASE_URL}/role_sync.json`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nick, vkId, oldRole: '', newRole: role, by: '' })
-    });
-
-    localStorage.setItem('mds_user_nick', nick);
-    document.getElementById('reg-nick').value = '';
-    document.getElementById('reg-vk').value = '';
-    alert('✅ Анкета отправлена! Вы добавлены в реестр и нужную беседу ВК.');
   }
 
   async function checkMyReports() {
@@ -701,9 +356,9 @@
       if (memData) {
         const found = Object.values(memData).find(m => m.nick && m.nick.toLowerCase() === nick.toLowerCase());
         if (found) {
-          memBox.innerHTML = `<div class="card" style="border-left:3px solid #38bdf8;">
+          memBox.innerHTML = `<div class="card" style="border-left:3px solid #eab308;">
             <b>Карточка сотрудника:</b> ${esc(found.nick)} (${esc(found.role)} ${found.rank ? '• ' + esc(found.rank) : ''})<br>
-            <span style="font-size:13px;color:#94a3b8;">Активные выговоры: <b style="color:${found.warns > 0 ? '#f87171' : '#4ade80'}">${found.warns || 0} / 3</b> ${found.warnReason ? '(' + esc(found.warnReason) + ')' : ''}</span>
+            <span style="font-size:13px;color:#a1a1aa;">Активные выговоры: <b style="color:${found.warns > 0 ? '#f87171' : '#4ade80'}">${found.warns || 0} / 3</b> ${found.warnReason ? '(' + esc(found.warnReason) + ')' : ''}</span>
           </div>`;
         }
       }
@@ -736,17 +391,17 @@
     if (!clean) return nick;
     return /^\d+$/.test(clean) ? `[id${clean}|${nick}]` : `@${clean}`;
   }
-
   async function addMember() {
     const nick = document.getElementById('m-nick').value.trim();
     const role = document.getElementById('m-role').value;
     const vkId = document.getElementById('m-vk').value.trim();
     if (!nick) return alert('Введите ник сотрудника!');
 
+    const joinDate = new Date().toLocaleDateString('ru-RU');
     await fetch(`${FIREBASE_URL}/roster.json`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nick, rank: '', role, vkId, warns: 0, warnReason: '' })
+      body: JSON.stringify({ nick, joinDate, joinedTs: Date.now(), lastDayNotified: 0, rank: '', role, vkId, warns: 0, warnReason: '' })
     });
 
     if (vkId) {
@@ -761,6 +416,7 @@
     document.getElementById('m-vk').value = '';
     loadRoster();
   }
+
   async function loadRoster() {
     const box = document.getElementById('roster-list');
     box.innerHTML = '<div class="card">Загрузка состава...</div>';
@@ -771,12 +427,12 @@
     box.innerHTML = Object.entries(data).map(([id, m]) => `
       <div class="member-row">
         <div>
-          <b>${esc(m.nick)}</b> <span style="color:#38bdf8;font-size:12px;">(${esc(m.role)} ${m.rank ? '• ' + esc(m.rank) : ''})</span>
-          <div style="font-size:12px;color:#94a3b8;">Выговоры: <b style="color:${m.warns > 0 ? '#f87171' : '#4ade80'}">${m.warns || 0}/3</b> ${m.warnReason ? '• ' + esc(m.warnReason) : ''} ${m.vkId ? '• VK: ' + esc(m.vkId) : ''}</div>
+          <b>${esc(m.nick)}</b> <span style="color:#eab308;font-size:12px;">(${esc(m.role)} ${m.rank ? '• ' + esc(m.rank) : ''} ${m.joinDate ? '• с ' + esc(m.joinDate) : ''})</span>
+          <div style="font-size:12px;color:#a1a1aa;">Выговоры: <b style="color:${m.warns > 0 ? '#f87171' : '#4ade80'}">${m.warns || 0}/3</b> ${m.warnReason ? '• ' + esc(m.warnReason) : ''} ${m.vkId ? '• VK: ' + esc(m.vkId) : ''}</div>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="action-btn btn-ok" style="padding:6px 9px;font-size:12px;" onclick="changeRole('${id}', '${esc(m.role)}', 1, '${esc(m.nick)}', '${esc(m.vkId || '')}')">⬆ Повысить</button>
-          <button class="action-btn" style="padding:6px 9px;font-size:12px;background:#475569;" onclick="changeRole('${id}', '${esc(m.role)}', -1, '${esc(m.nick)}', '${esc(m.vkId || '')}')">⬇ Понизить</button>
+          <button class="action-btn" style="padding:6px 9px;font-size:12px;background:#3f3f46;color:#fff;" onclick="changeRole('${id}', '${esc(m.role)}', -1, '${esc(m.nick)}', '${esc(m.vkId || '')}')">⬇ Понизить</button>
           <button class="action-btn btn-gold" style="padding:6px 9px;font-size:12px;" onclick="changeWarn('${id}', ${m.warns || 0}, ${(m.warns || 0) + 1}, '${esc(m.nick)}', '${esc(m.vkId || '')}', '${esc(m.role)}')">+ Выговор</button>
           <button class="action-btn" style="padding:6px 9px;font-size:12px;" onclick="changeWarn('${id}', ${m.warns || 0}, ${Math.max(0, (m.warns || 0) - 1)}, '${esc(m.nick)}', '${esc(m.vkId || '')}', '${esc(m.role)}')">- Снять</button>
           <button class="action-btn btn-no" style="padding:6px 9px;font-size:12px;" onclick="fireMember('${id}', '${esc(m.nick)}', '${esc(m.vkId || '')}')">🚫 Уволить</button>
