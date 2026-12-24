@@ -1,3 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Система МДС | Amazing SKY</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body, html { width: 100%; height: 100%; background: #09090b; color: #fafafa; overflow: hidden; display: flex; flex-direction: column; }
+
+  .news-banner {
+    background: linear-gradient(90deg, #a16207, #eab308, #a16207);
+    color: #09090b; padding: 7px 16px; font-size: 13px; font-weight: 800;
+    text-align: center; display: none; border-bottom: 1px solid #fde047; flex-shrink: 0;
+  }
+
+  .topbar {
+    height: 58px; background: #111114; border-bottom: 1px solid #27272a;
+    display: flex; align-items: center; padding: 0 16px; gap: 8px; flex-shrink: 0; overflow-x: auto;
+  }
+  .logo {
+    font-weight: 900; color: #eab308; background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35);
+    padding: 6px 12px; border-radius: 10px; margin-right: 6px; letter-spacing: 0.8px; white-space: nowrap; font-size: 13px;
+  }
+  .divider { width: 1px; height: 22px; background: #27272a; margin: 0 3px; flex-shrink: 0; }
+
+  .tab-btn {
+    background: #18181b; color: #a1a1aa; border: 1px solid #27272a;
+    padding: 7px 13px; border-radius: 10px; cursor: pointer; font-size: 12.5px; font-weight: 600; transition: 0.2s; white-space: nowrap;
+  }
+  .tab-btn:hover { background: #222227; color: #fff; border-color: #3f3f46; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #eab308, #ca8a04); color: #09090b; border-color: #facc15;
+    font-weight: 800; box-shadow: 0 3px 14px rgba(234, 179, 8, 0.28);
+  }
+  .tab-btn.admin-btn { color: #facc15; border-color: rgba(234, 179, 8, 0.45); }
+  .tab-btn.admin-btn.active { background: linear-gradient(135deg, #facc15, #eab308); color: #09090b; }
+
+  .acc-box { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding-left: 10px; }
+  .btn-google {
+    background: linear-gradient(135deg, #eab308, #ca8a04); color: #09090b; border: none; padding: 7px 15px; border-radius: 99px;
+    font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .user-pill {
+    display: none; align-items: center; gap: 8px; background: #18181b; border: 1px solid #eab308;
+    padding: 4px 12px 4px 5px; border-radius: 99px; cursor: pointer;
+  }
+  .user-ava { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid #eab308; }
+  .user-meta { display: flex; flex-direction: column; text-align: left; }
+  .user-name { font-size: 12px; font-weight: 700; color: #fafafa; max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.1; }
+  .user-sub { font-size: 10px; color: #eab308; font-weight: 600; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .profile-card {
+    width: 100%; max-width: 420px; background: #121215; border: 1px solid #27272a;
+    border-radius: 18px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.9);
+  }
+  .prof-banner {
+    height: 76px; background: linear-gradient(135deg, #a16207, #eab308, #ca8a04);
+    position: relative; display: flex; justify-content: flex-end; padding: 10px;
+  }
+  .prof-close {
+    background: rgba(9, 9, 11, 0.65); border: 1px solid rgba(255,255,255,0.15); color: #fff; width: 28px; height: 28px;
+    border-radius: 50%; cursor: pointer; font-weight: 700; font-size: 13px;
+  }
+  .prof-ava-wrap { padding: 0 20px; margin-top: -36px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .prof-ava { width: 72px; height: 72px; border-radius: 50%; border: 3px solid #121215; background: #09090b; object-fit: cover; }
+  .prof-tag { background: rgba(234, 179, 8, 0.14); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.35); font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 99px; }
+  .prof-body { padding: 16px 20px 20px; }
+  .prof-lbl { display: block; font-size: 11px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; margin-bottom: 5px; margin-top: 10px; }
+
+  .content { flex: 1; width: 100%; position: relative; overflow: hidden; }
+  iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  .lock-screen, .builtin-view { position: absolute; inset: 0; background: #09090b; display: none; z-index: 10; }
+  .lock-screen { align-items: center; justify-content: center; flex-direction: column; }
+  .lock-box {
+    background: #121215; border: 1px solid #27272a; border-top: 3px solid #eab308; padding: 30px; border-radius: 16px;
+    text-align: center; width: 340px; box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+  }
+  .lock-box h3 { margin-bottom: 8px; color: #eab308; font-size: 18px; }
+  .lock-box p { font-size: 13px; color: #a1a1aa; margin-bottom: 18px; line-height: 1.4; }
+  .lock-box input {
+    width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #27272a;
+    background: #09090b; color: #fff; font-size: 16px; text-align: center; margin-bottom: 12px; outline: none;
+  }
+  .lock-box button {
+    width: 100%; padding: 11px; background: linear-gradient(135deg, #eab308, #ca8a04); color: #09090b; border: none;
+    border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 14px;
+  }
+  .error-msg { color: #ef4444; font-size: 13px; margin-top: 10px; display: none; }
+
+  .builtin-view { overflow-y: auto; padding: 22px 16px; }
+  .panel-wrap { max-width: 780px; margin: 0 auto; }
+  .card { background: #121215; border: 1px solid #27272a; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .card h4 { color: #eab308; margin-bottom: 12px; font-size: 15px; }
+  .inp-field, .txt-field, .sel-field {
+    width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid #27272a;
+    background: #09090b; color: #fafafa; font-size: 13.5px; outline: none; margin-bottom: 8px;
+  }
+  .txt-field { min-height: 70px; resize: vertical; }
+  .action-btn {
+    padding: 9px 16px; border-radius: 10px; border: none; background: linear-gradient(135deg, #eab308, #ca8a04);
+    color: #09090b; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .btn-ok { background: #16a34a; color: #fff; flex: 1; }
+  .btn-no { background: #dc2626; color: #fff; flex: 1; }
+  .btn-gold { background: #d97706; color: #fff; flex: 1; }
+  .btn-close-rep { background: #27272a; color: #e4e4e7; flex: 1; border: 1px solid #3f3f46; }
+
+  .admin-nav { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .sub-tab { background: #18181b; color: #a1a1aa; border: 1px solid #27272a; padding: 8px 15px; border-radius: 99px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .sub-tab.active { background: #eab308; color: #09090b; border-color: #facc15; font-weight: 800; }
+  .tpl-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+  .tpl-chip { background: #18181b; border: 1px solid #27272a; color: #a1a1aa; font-size: 11.5px; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-box { background: #09090b; border: 1px solid #27272a; border-radius: 12px; padding: 12px; text-align: center; }
+  .stat-box b { display: block; font-size: 20px; color: #eab308; margin-top: 4px; }
+  .stat-box span { font-size: 12px; color: #a1a1aa; }
+  .badge { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; margin-left: 5px; }
+  .b-wait { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+  .b-ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+  .b-no { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+  .b-paid { background: rgba(234, 179, 8, 0.25); color: #fde047; }
+  .b-locked { background: #27272a; color: #a1a1aa; }
+  .rep-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+  .rep-meta { font-size: 12px; color: #a1a1aa; margin-bottom: 8px; }
+  .rep-text { background: #09090b; padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; border: 1px solid #27272a; word-break: break-word; }
+  .verdict-note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(234, 179, 8, 0.08); border-left: 3px solid #eab308; font-size: 13px; }
+  .closed-banner { margin-top: 10px; padding: 8px; border-radius: 10px; background: #18181b; border: 1px dashed #3f3f46; color: #a1a1aa; font-size: 12px; text-align: center; }
+  .roster-grid { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr auto; gap: 8px; margin-bottom: 10px; }
+  .member-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #09090b; border: 1px solid #27272a; border-radius: 12px; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="news-banner" id="global-news"></div>
+<div class="topbar">
+  <div class="logo">МДС | SKY</div>
+  <button class="tab-btn active" id="b1" onclick="go('manyal_s.html', 'none', 'b1')">📘 Мануал</button>
+  <button class="tab-btn" id="b2" onclick="go('mds_s.html', 'none', 'b2')">📝 Стажёр</button>
+  <button class="tab-btn" id="b5" onclick="go('raport.html', 'none', 'b5')">📄 Рапорт</button>
+  <div class="divider"></div>
+  <button class="tab-btn" id="b3" onclick="go('manual.html', 'staff', 'b3')">🔒 Мануал МДС</button>
+  <button class="tab-btn" id="b4" onclick="go('mds.html', 'staff', 'b4')">🔒 Отчёт МДС</button>
+  <div class="divider"></div>
+  <button class="tab-btn" id="b8" onclick="openBuiltin('reg', 'b8')">📋 Регистрация</button>
+  <button class="tab-btn" id="b6" onclick="openBuiltin('status', 'b6')">🔍 Вердикты</button>
+  <button class="tab-btn admin-btn" id="b7" onclick="go('ADMIN_PANEL', 'admin', 'b7')">🔒 Руководство</button>
+  <div class="acc-box">
+    <button class="btn-google" id="btn-login-google" onclick="googleLogin()">G Войти в аккаунт МДС</button>
+    <div class="user-pill" id="user-pill" onclick="openProfileModal()"><img class="user-ava" id="user-ava" src=""><div class="user-meta"><span class="user-name" id="user-name">Профиль МДС</span><span class="user-sub" id="user-sub">Настроить ✎</span></div></div>
+  </div>
+</div>
+<div class="modal-bg" id="profile-modal">
+  <div class="profile-card">
+    <div class="prof-banner" id="prof-banner"><button class="prof-close" onclick="closeProfileModal()">✕</button></div>
+    <div class="prof-ava-wrap"><img class="prof-ava" id="prof-modal-ava" src=""><span class="prof-tag" id="prof-modal-email">Аккаунт МДС</span></div>
+    <div class="prof-body">
+      <label class="prof-lbl">Игровой Nick_Name</label>
+      <input type="text" class="inp-field" id="prof-nick" placeholder="Danila_Borodach">
+      <label class="prof-lbl">Звание</label>
+      <select class="sel-field" id="prof-rank">
+        <option value="Рядовой / Сержант">Рядовой / Сержант (Стажёр)</option>
+        <option value="Старшина">Старшина</option>
+        <option value="Прапорщик">Прапорщик</option>
+        <option value="Младший лейтенант">Младший лейтенант</option>
+        <option value="Лейтенант">Лейтенант</option>
+        <option value="Старший лейтенант">Старший лейтенант</option>
+        <option value="Капитан">Капитан</option>
+        <option value="Майор">Майор</option>
+        <option value="Подполковник">Подполковник</option>
+      </select>
+      <label class="prof-lbl">Должность</label>
+      <select class="sel-field" id="prof-role">
+        <option value="Стажёр МДС">Стажёр МДС</option>
+        <option value="Инспектор МДС">Инспектор МДС</option>
+        <option value="Старший инспектор МДС">Старший инспектор МДС</option>
+        <option value="Заместитель МДС">Заместитель МДС</option>
+        <option value="Начальник МДС">Начальник МДС</option>
+      </select>
+      <label class="prof-lbl">ВКонтакте</label>
+      <input type="text" class="inp-field" id="prof-vk" placeholder="@borodachf">
+      <label class="prof-lbl">Тема</label>
+      <select class="sel-field" id="prof-theme" onchange="applyBannerTheme(this.value)">
+        <option value="gold">Золотой</option>
+        <option value="blue">Синий</option>
+        <option value="emerald">Изумрудный</option>
+        <option value="crimson">Красный</option>
+      </select>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="action-btn btn-ok" onclick="saveUserProfile()">💾 Сохранить</button>
+        <button class="action-btn btn-no" style="flex:0.4;" onclick="googleLogout()">Выйти</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="content">
+  <iframe id="frame" src="manyal_s.html"></iframe>
+
+  <div class="lock-screen" id="lock">
+    <div class="lock-box">
+      <h3 id="lock-title">Доступ для основного состава</h3>
+      <p id="lock-desc">Введите пароль основного состава МДС</p>
+      <input type="password" id="pwd" placeholder="Пароль..." onkeydown="if(event.key==='Enter') unlock()">
+      <button onclick="unlock()">Войти</button>
+      <div class="error-msg" id="err">Неверный пароль!</div>
+    </div>
+  </div>
+
+  <div class="builtin-view" id="view-reg">
+    <div class="panel-wrap">
+      <div class="card">
+        <h4>Анкета сотрудника МДС (внесение в реестр)</h4>
+        <p style="font-size:12.5px; color:#a1a1aa; margin-bottom:14px;">Заполните данные один раз для реестра и смены ника в беседе ВК.</p>
+        <input type="text" class="inp-field" id="reg-nick" placeholder="Ваш игровой Nick_Name (например: Danila_Borodach)">
+        <input type="text" class="inp-field" id="reg-date" placeholder="Дата принятия в МДС (например: 24.12.2026)">
+        <select class="sel-field" id="reg-rank">
+          <option value="Рядовой / Сержант">Звание: Рядовой / Сержант (Стажёр)</option>
+          <option value="Старшина">Звание: Старшина</option>
+          <option value="Прапорщик">Звание: Прапорщик</option>
+          <option value="Младший лейтенант">Звание: Младший лейтенант</option>
+          <option value="Лейтенант">Звание: Лейтенант</option>
+          <option value="Старший лейтенант">Звание: Старший лейтенант</option>
+          <option value="Капитан">Звание: Капитан</option>
+          <option value="Майор">Звание: Майор</option>
+          <option value="Подполковник">Звание: Подполковник</option>
+        </select>
+        <select class="sel-field" id="reg-role">
+          <option value="Стажёр МДС">Должность: Стажёр МДС</option>
+          <option value="Инспектор МДС">Должность: Инспектор МДС</option>
+          <option value="Старший инспектор МДС">Должность: Старший инспектор МДС</option>
+          <option value="Заместитель МДС">Должность: Заместитель МДС</option>
+        </select>
+        <input type="text" class="inp-field" id="reg-vk" placeholder="Ваш ВК (@юз или ссылка, например: @borodachf)">
+        <button class="action-btn btn-ok" style="width:100%; padding:12px;" onclick="selfRegister()">✅ Отправить данные в реестр</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="builtin-view" id="view-status">
+    <div class="panel-wrap">
+      <div class="card">
+        <h4>Личный кабинет сотрудника МДС</h4>
+        <input type="text" class="inp-field" id="search-nick" placeholder="Введите ваш игровой ник (например: Danila_Borodach)">
+        <button class="action-btn" onclick="checkMyReports()">Проверить статус и выговоры</button>
+      </div>
+      <div id="my-member-info"></div>
+      <div id="my-reports-list"></div>
+    </div>
+  </div>
+  <div class="builtin-view" id="view-admin">
+    <div class="panel-wrap">
+      <div class="card" style="padding:14px;">
+        <h4 style="margin-bottom:8px;">Проверяющий от лица руководства МДС</h4>
+        <select class="sel-field" id="admin-nick" style="margin-bottom:0;" onchange="localStorage.setItem('mds_admin_nick', this.value)">
+          <option value="Начальник МДС | Danila_Borodach">Начальник МДС | Danila_Borodach</option>
+          <option value="Первый заместитель МДС | Mitya_Dinasty">Первый заместитель МДС | Mitya_Dinasty</option>
+          <option value="Второй заместитель МДС | Sergei_Maslov">Второй заместитель МДС | Sergei_Maslov</option>
+        </select>
+      </div>
+      <div class="admin-nav">
+        <button class="sub-tab active" id="st-reports" onclick="switchAdminSub('reports')">📋 Проверка отчётов</button>
+        <button class="sub-tab" id="st-roster" onclick="switchAdminSub('roster')">👥 Состав и выговоры</button>
+        <button class="sub-tab" id="st-stats" onclick="switchAdminSub('stats')">📊 Статистика и Объявление</button>
+      </div>
+      <div id="admin-sub-reports">
+        <div class="admin-nav" style="margin-bottom:10px;">
+          <button class="sub-tab active" id="flt-pending" onclick="setAdminFilter('pending')">⏳ Ожидают</button>
+          <button class="sub-tab" id="flt-all" onclick="setAdminFilter('all')">📂 Все отчёты</button>
+        </div>
+        <div id="admin-reports-list"></div>
+      </div>
+      <div id="admin-sub-roster" style="display:none;">
+        <div class="card">
+          <h4>Добавить сотрудника вручную</h4>
+          <div class="roster-grid">
+            <input type="text" class="inp-field" id="m-nick" placeholder="Ник (Ivan_Ivanov)" style="margin:0;">
+            <select class="sel-field" id="m-role" style="margin:0;">
+              <option value="Стажёр МДС">Стажёр МДС</option>
+              <option value="Инспектор МДС">Инспектор МДС</option>
+              <option value="Старший инспектор МДС">Старший инспектор МДС</option>
+              <option value="Заместитель МДС">Заместитель МДС</option>
+            </select>
+            <input type="text" class="inp-field" id="m-vk" placeholder="VK (@юз или ID)" style="margin:0;">
+            <button class="action-btn" onclick="addMember()">+ Добавить</button>
+          </div>
+        </div>
+        <div id="roster-list"></div>
+      </div>
+      <div id="admin-sub-stats" style="display:none;">
+        <div class="card"><h4>Статистика проверок</h4><div class="stats-row" id="admin-stats-boxes"></div></div>
+        <div class="card">
+          <h4>Объявление дня</h4>
+          <input type="text" class="inp-field" id="news-input" placeholder="Текст объявления для всех бесед...">
+          <div class="btn-row">
+            <button class="action-btn btn-ok" onclick="saveNews()">📢 Опубликовать</button>
+            <button class="action-btn btn-no" onclick="clearNews()">🗑 Убрать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
   const FIREBASE_URL = "https://mds-reports-9fec4-default-rtdb." + "firebaseio.com";
   var currentUser = null;
@@ -391,6 +696,7 @@
     if (!clean) return nick;
     return /^\d+$/.test(clean) ? `[id${clean}|${nick}]` : `@${clean}`;
   }
+
   async function addMember() {
     const nick = document.getElementById('m-nick').value.trim();
     const role = document.getElementById('m-role').value;
